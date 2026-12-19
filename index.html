@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d4ed8">
+<title>Formula Vee Setup Predictor</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+/* ================= Design tokens ================= */
+:root{
+  --bg:#f1f3f7; --card:#fff; --ink:#0f172a; --ink2:#334155; --line:#d5dbe4; --field:#c2cad6;
+  --accent:#1d4ed8; --accent-soft:#e3ebff;
+  --up:#065f46; --up-bg:#d1fae5; --up-bar:#10b981;
+  --down:#991b1b; --down-bg:#fee2e2; --down-bar:#ef4444;
+  --push:#9a3412; --push-bg:#ffedd5; --push-bar:#f97316;
+  --free:#1e3a8a; --free-bg:#dbeafe; --free-bar:#3b82f6;
+  --same-bg:#e8ebf0;
+  --warn:#713f12; --warn-bg:#fef3c7; --warn-line:#f59e0b;
+  --r:14px; --shadow:0 1px 2px rgba(15,23,42,.06),0 6px 18px rgba(15,23,42,.06);
+  --nav-h:66px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.num{font-variant-numeric:tabular-nums}
+h1,h2,h3{letter-spacing:-.01em}
+h2{font-size:1.2rem;margin:0 0 4px}
+h3{font-size:1.02rem;margin:0}
+p{margin:0 0 10px}
+ul,ol{margin:0 0 10px;padding-left:1.25em}
+li{margin-bottom:5px}
+[hidden]{display:none !important}
+.app{max-width:1180px;margin:0 auto;padding:0 14px calc(var(--nav-h) + 28px + env(safe-area-inset-bottom))}
+
+/* ================= Header ================= */
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0 12px}
+.brand h1{font-size:1.2rem;margin:0}
+.brand p{margin:2px 0 0;font-size:.88rem;color:var(--ink2)}
+.top-actions{display:flex;gap:6px;flex:none}
+
+/* ================= Buttons and fields ================= */
+.btn{font:inherit;font-weight:650;font-size:.98rem;min-height:46px;padding:10px 16px;border-radius:11px;border:1.5px solid var(--accent);
+  background:var(--accent);color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+.btn.ghost{background:#fff;color:var(--ink);border-color:var(--field)}
+.btn.soft{background:var(--accent-soft);color:var(--accent);border-color:var(--accent-soft)}
+.btn.danger{background:#fff;color:var(--down);border-color:#f3b4b4}
+.btn.small{min-height:40px;padding:6px 12px;font-size:.9rem}
+.btn.on{background:#047857;border-color:#047857;color:#fff}
+.linkbtn{font:inherit;font-size:.88rem;font-weight:600;background:none;border:none;color:var(--accent);cursor:pointer;padding:8px 4px;min-height:40px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row>.btn{flex:1 1 140px}
+.field{display:block}
+.field>span,.flabel{display:block;font-weight:600;font-size:.92rem;margin-bottom:4px}
+.field .opt{font-weight:400;color:var(--ink2)}
+input[type=text],input[type=number],input[type=date],select,textarea{font:inherit;color:var(--ink);background:#fff;border:1.5px solid var(--field);
+  border-radius:10px;padding:9px 11px;min-height:46px;width:100%}
+textarea{min-height:84px;resize:vertical}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.hint{font-size:.86rem;color:var(--ink2);margin-top:4px}
+
+/* Segmented choices (radio buttons that look like buttons) */
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{flex:1 1 0;min-width:64px;position:relative}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:46px;padding:6px 10px;border:1.5px solid var(--field);
+  border-radius:10px;font-weight:600;font-size:.95rem;background:#fff;cursor:pointer}
+.seg input:checked+span{background:var(--accent);border-color:var(--accent);color:#fff}
+.seg input:focus-visible+span{outline:3px solid #f59e0b;outline-offset:2px}
+.q{margin:0 0 14px}
+.q>.flabel{margin-bottom:6px}
+
+/* ================= Cards ================= */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;margin:0 0 14px}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.sub{color:var(--ink2);font-size:.92rem;margin:0 0 12px}
+.intro{background:linear-gradient(135deg,#1d4ed8,#1e3a8a);color:#fff;border:none}
+.intro p{color:#e8eeff}
+.intro .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
+.intro .btn.light{background:#fff;color:var(--accent);border-color:#fff}
+.note{background:var(--warn-bg);color:var(--warn);border-left:4px solid var(--warn-line);border-radius:8px;padding:8px 11px;margin:8px 0;font-size:.9rem}
+.next{display:flex;justify-content:flex-end;margin:4px 0 14px}
+
+/* ================= Live readout ================= */
+.readout{background:#fff;border:1px solid var(--line);box-shadow:0 4px 16px rgba(15,23,42,.08);border-radius:0 0 16px 16px;
+  position:sticky;top:0;z-index:30;margin:0 -14px 14px;padding:10px 14px 10px}
+.ro-head{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.live{display:inline-flex;align-items:center;gap:6px;color:#047857}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:#10b981}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.m-label{font-size:.85rem;font-weight:650;color:var(--ink2)}
+.m-val{font-size:1.75rem;font-weight:800;line-height:1.1}
+.m-val small{font-size:.85rem;font-weight:600;color:var(--ink2);margin-left:3px}
+.chip{display:inline-block;font-size:.8rem;font-weight:700;border-radius:999px;padding:2px 9px;margin-top:3px;background:var(--same-bg);color:var(--ink);white-space:nowrap}
+.chip.up{background:var(--up-bg);color:var(--up)} .chip.down{background:var(--down-bg);color:var(--down)}
+.chip.push{background:var(--push-bg);color:var(--push)} .chip.free{background:var(--free-bg);color:var(--free)}
+.scale{position:relative;height:22px;margin-top:6px}
+.scale .track{position:absolute;top:9px;left:0;right:0;height:4px;border-radius:2px;background:#dde2ea}
+.scale .fill{position:absolute;top:9px;height:4px;border-radius:2px;transition:left .3s ease,width .3s ease}
+.scale .tick{position:absolute;top:2px;width:2px;height:18px;background:var(--ink);transform:translateX(-1px)}
+.scale .dot{position:absolute;top:3px;width:16px;height:16px;border-radius:50%;background:var(--accent);border:2.5px solid #fff;box-shadow:0 0 0 1.5px var(--accent);transform:translateX(-8px);transition:left .3s ease}
+.scale .ghost{position:absolute;top:3px;width:16px;height:16px;border-radius:50%;border:2px dashed var(--ink);background:rgba(255,255,255,.7);transform:translateX(-8px);transition:left .3s ease}
+.ends{display:flex;justify-content:space-between;font-size:.72rem;color:var(--ink2);margin-top:1px}
+.ro-foot{font-size:.84rem;color:var(--ink2);margin-top:6px;display:flex;flex-direction:column;gap:3px}
+.ro-foot b{color:var(--ink)}
+.ro-foot .warnline{color:var(--warn);font-weight:600}
+.legend{display:none;font-size:.76rem;color:var(--ink2);margin-top:4px}
+.legend i{display:inline-block;vertical-align:middle;margin:0 3px 0 8px}
+.legend .lt{width:2px;height:12px;background:var(--ink)} .legend .ld{width:11px;height:11px;border-radius:50%;background:var(--accent)} .legend .lg{width:11px;height:11px;border-radius:50%;border:2px dashed var(--ink)}
+
+/* ================= Tabs: bottom bar on phones, segmented control on wide screens ================= */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);
+  height:calc(var(--nav-h) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 14px rgba(15,23,42,.06)}
+.tabs button{font:inherit;font-size:.76rem;font-weight:650;background:none;border:none;color:var(--ink2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;position:relative}
+.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-selected=true]{color:var(--accent)}
+.tabs button[aria-selected=true]::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
+.count{font-size:.7rem;background:var(--accent);color:#fff;border-radius:999px;padding:0 6px;margin-left:2px}
+
+/* ================= Setup controls ================= */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.toolbar .btn{flex:1 1 auto}
+@media (max-width:979px){ .ro-foot .basel{display:none} }
+.group{border-left:5px solid transparent}
+.group.changed{border-left-color:var(--accent)}
+.group .help{font-size:.88rem;color:var(--ink2);margin:6px 0 4px}
+.effects{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.ctl{padding:12px 0 4px;border-top:1px solid #eceff4;margin-top:10px}
+.ctl.dim{opacity:.55}
+.ctl-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ctl-label{font-weight:650}
+.ctl-label .u{font-weight:400;color:var(--ink2);font-size:.88rem}
+.tag{display:inline-block;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--ink2);background:var(--same-bg);border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:middle}
+.stepper{display:grid;grid-template-columns:44px 84px 44px;border:1.5px solid var(--field);border-radius:11px;overflow:hidden;background:#fff}
+.stepper button{font:inherit;font-size:1.35rem;font-weight:600;border:none;background:#f3f5f9;color:var(--ink);min-height:44px;cursor:pointer}
+.stepper button:active{background:var(--accent-soft)}
+.stepper input{border:none;border-radius:0;min-height:44px;text-align:center;font-weight:700;padding:4px;-moz-appearance:textfield}
+.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.slider{position:relative;margin-top:8px}
+.slider input{width:100%;margin:0;height:30px;accent-color:var(--accent);cursor:pointer;position:relative;z-index:1;background:transparent}
+.basetick{position:absolute;top:3px;width:2px;height:24px;background:var(--ink);opacity:.55;transform:translateX(-1px);pointer-events:none}
+.ctl-foot{display:flex;justify-content:space-between;font-size:.78rem;color:var(--ink2)}
+.adj{font-size:.85rem;font-weight:650;color:var(--warn)}
+
+/* ================= Recommendations ================= */
+.rec{position:relative;border:1.5px solid var(--line);transition:border-color .2s,box-shadow .2s}
+.rec.planned{border-color:#047857;box-shadow:0 0 0 3px #a7f3d0}
+.rec-head{display:flex;gap:10px;align-items:flex-start}
+.rank{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.rec-head h3{font-size:1.02rem;line-height:1.35;padding-top:3px}
+.rec-nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:12px 0}
+.rec-nums>div{background:#f6f7fa;border-radius:10px;padding:8px 10px;font-size:.92rem}
+.rec-nums .k{display:block;font-size:.78rem;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.03em}
+.rec-nums b{font-size:1.05rem}
+.badge{display:inline-block;font-size:.78rem;font-weight:800;border-radius:7px;padding:2px 8px;margin-right:6px}
+.badge.High{background:var(--up-bg);color:var(--up)} .badge.Medium{background:#fef3c7;color:#78350f} .badge.Low{background:var(--down-bg);color:var(--down)}
+.conf{font-size:.9rem;margin-bottom:6px}
+.why{font-size:.92rem;margin-bottom:8px}
+.rec .row .btn{flex:1 1 130px}
+.guide{border:2px dashed #94a3b8;background:#fafbfc;box-shadow:none}
+.guide h3{margin-bottom:8px}
+.guide li{font-size:.92rem}
+
+/* ================= Session tab ================= */
+.car{display:grid;grid-template-columns:1fr 1fr;gap:10px 28px;position:relative;max-width:360px;margin:6px auto 0;padding:8px 0}
+.car::before{content:"";position:absolute;left:50%;top:6px;bottom:6px;width:56px;transform:translateX(-50%);border:2px solid #cbd2dd;border-radius:28px 28px 18px 18px;z-index:0}
+.car label{position:relative;z-index:1}
+.car .front{grid-column:1/3;text-align:center;font-size:.78rem;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em}
+
+/* ================= Log ================= */
+.logitem .meta{font-size:.85rem;color:var(--ink2)}
+.logitem .kv{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:.9rem;margin:10px 0}
+.logitem .kv dt{font-weight:650;color:var(--ink2)}
+.logitem .kv dd{margin:0}
+.empty{text-align:center;color:var(--ink2);padding:24px 10px}
+
+/* ================= About and Model data views ================= */
+.viewbar{display:flex;align-items:center;gap:10px;padding:14px 0}
+.viewbar h1{font-size:1.25rem;margin:0}
+.box{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:0 0 14px;box-shadow:var(--shadow)}
+.box h3{margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.field>label{display:block;font-weight:600;font-size:.9rem;margin-bottom:4px}
+.small{font-size:.9rem}
+.tablewrap{overflow-x:auto}
+table.edit{border-collapse:collapse}
+table.edit th,table.edit td{border:1px solid var(--line);padding:4px;text-align:left;font-size:.88rem;vertical-align:middle}
+table.edit th{background:#f3f5f9}
+input.cell{min-height:38px;padding:4px 6px;width:5.6em;text-align:right;font-size:.95rem}
+.dtools{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
+.msg{min-height:1.3em;font-weight:650;margin:6px 0}
+.msg.err{color:var(--down)}
+.errlist{color:var(--down);font-weight:650}
+
+/* ================= Toast ================= */
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + 14px + env(safe-area-inset-bottom));z-index:60;background:#0f172a;color:#fff;
+  border-radius:12px;padding:10px 14px;display:flex;gap:12px;align-items:center;width:max-content;max-width:min(92vw,520px);box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:.95rem}
+.toast button{font:inherit;font-weight:700;background:none;border:none;color:#93c5fd;cursor:pointer;min-height:36px}
+
+footer{font-size:.85rem;color:var(--ink2);padding:10px 2px 0;border-top:1px solid var(--line);margin-top:8px}
+footer div{margin-bottom:3px}
+
+/* ================= Wide screens: content left, live readout right ================= */
+@media (min-width:980px){
+  .app{padding-bottom:40px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:22px;align-items:start}
+  .readout{grid-column:2;grid-row:1;position:sticky;top:16px;margin:0;border-radius:16px;padding:16px}
+  .maincol{grid-column:1;grid-row:1}
+  .metrics{grid-template-columns:1fr;gap:16px}
+  .m-val{font-size:2.1rem}
+  .legend{display:block}
+  .tabs{position:sticky;top:0;bottom:auto;height:auto;padding:5px;margin:0 0 16px;border:1px solid var(--line);border-radius:13px;background:#e6e9ef;box-shadow:none;gap:4px}
+  .tabs button{flex-direction:row;font-size:.95rem;padding:9px 6px;border-radius:9px}
+  .tabs button[aria-selected=true]{background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.12)}
+  .tabs button[aria-selected=true]::before{display:none}
+  .tabs svg{width:19px;height:19px}
+  .toast{bottom:24px}
+}
+@media (max-width:400px){
+  .m-val{font-size:1.5rem}
+  .stepper{grid-template-columns:42px 72px 42px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ======================= MAIN VIEW ======================= -->
+<div id="viewMain">
+  <header class="top">
+    <div class="brand">
+      <h1>Formula Vee Setup Predictor</h1>
+      <p>Change a setting and see what the car model predicts.</p>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn ghost small" id="btnAbout">About</button>
+      <button type="button" class="btn ghost small" id="btnModelData">Model data</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- Live readout: sticky at the top on phones, a side panel on wide screens -->
+    <aside class="readout" aria-live="polite" aria-label="Live model prediction">
+      <div class="ro-head"><span>Model prediction</span><span class="live">Live</span></div>
+      <div class="metrics">
+        <div class="metric">
+          <div class="m-label">Stability limit</div>
+          <div class="m-val num"><span id="vStab">0.723</span><small>g</small></div>
+          <span class="chip" id="cStab">same as baseline</span>
+          <div class="scale" id="scStab"><div class="track"></div><div class="fill"></div><div class="tick"></div><div class="ghost" hidden></div><div class="dot"></div></div>
+          <div class="ends"><span>rear lets go sooner</span><span>more planted</span></div>
+        </div>
+        <div class="metric">
+          <div class="m-label">K at 0.5 g (understeer)</div>
+          <div class="m-val num"><span id="vK">3.03</span><small>deg/g</small></div>
+          <span class="chip" id="cK">same as baseline</span>
+          <div class="scale" id="scK"><div class="track"></div><div class="fill"></div><div class="tick"></div><div class="ghost" hidden></div><div class="dot"></div></div>
+          <div class="ends"><span>less push</span><span>more push</span></div>
+        </div>
+      </div>
+      <div class="legend"><i class="lt"></i>baseline car<i class="ld"></i>your setup<i class="lg"></i>planned change</div>
+      <div class="ro-foot" id="roFoot"></div>
+    </aside>
+
+    <div class="maincol">
+      <nav class="tabs" role="tablist" aria-label="Sections">
+        <button type="button" role="tab" data-tab="setup" aria-selected="true">
+          <svg viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+          <span>Setup</span></button>
+        <button type="button" role="tab" data-tab="handling" aria-selected="false">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.2"/><path d="M3.5 11h6.3M14.2 11h6.3M12 14.2V21"/></svg>
+          <span>Handling</span></button>
+        <button type="button" role="tab" data-tab="session" aria-selected="false">
+          <svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM8.5 11h7M8.5 15h5"/></svg>
+          <span>Session</span></button>
+        <button type="button" role="tab" data-tab="log" aria-selected="false">
+          <svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>
+          <span>Log <span class="count" id="logCount" hidden>0</span></span></button>
+      </nav>
+
+      <!-- ---------------- SETUP TAB ---------------- -->
+      <section id="tab-setup" role="tabpanel">
+        <div class="card intro" id="introCard" hidden>
+          <h2>New here?</h2>
+          <p>This page uses results from our MATLAB/Simulink model of the car. Move any setting below and watch the prediction panel change. Then open Handling to see the top 3 changes for a complaint.</p>
+          <div class="row">
+            <button type="button" class="btn light" id="introExample">Load an example session</button>
+            <button type="button" class="btn ghost" id="introAbout">About the model</button>
+            <button type="button" class="btn ghost" id="introClose">Got it</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <button type="button" class="btn soft small" id="btnSame">Same as last session</button>
+          <button type="button" class="btn soft small" id="btnBase">All to baseline</button>
+          <button type="button" class="btn soft small" id="btnExample">Load example</button>
+        </div>
+        <div class="adj" id="setupMsg"></div>
+        <div id="groups"></div>
+        <div class="next"><button type="button" class="btn" data-goto="handling">Next: Handling</button></div>
+      </section>
+
+      <!-- ---------------- HANDLING TAB ---------------- -->
+      <section id="tab-handling" role="tabpanel" hidden>
+        <div class="card">
+          <h2>What is the car doing?</h2>
+          <p class="sub">The top 3 changes below update as soon as you change anything here or in Setup.</p>
+          <div class="q"><span class="flabel">Problem</span>
+            <div class="seg">
+              <label><input type="radio" name="h_type" value="understeer" checked><span>Push (understeer)</span></label>
+              <label><input type="radio" name="h_type" value="oversteer"><span>Loose (oversteer)</span></label>
+              <label><input type="radio" name="h_type" value="goal"><span>Goal only</span></label>
+            </div></div>
+          <div class="q"><span class="flabel">Where in the corner</span>
+            <div class="seg">
+              <label><input type="radio" name="h_where" value="entry"><span>Entry</span></label>
+              <label><input type="radio" name="h_where" value="middle" checked><span>Middle</span></label>
+              <label><input type="radio" name="h_where" value="exit"><span>Exit</span></label>
+            </div></div>
+          <div class="q"><span class="flabel">Corner speed</span>
+            <div class="seg">
+              <label><input type="radio" name="h_speed" value="slow"><span>Slow</span></label>
+              <label><input type="radio" name="h_speed" value="fast"><span>Fast</span></label>
+              <label><input type="radio" name="h_speed" value="both" checked><span>Both</span></label>
+            </div></div>
+          <div class="q"><span class="flabel">How bad (1 small, 5 severe)</span>
+            <div class="seg">
+              <label><input type="radio" name="h_sev" value="1"><span>1</span></label>
+              <label><input type="radio" name="h_sev" value="2"><span>2</span></label>
+              <label><input type="radio" name="h_sev" value="3" checked><span>3</span></label>
+              <label><input type="radio" name="h_sev" value="4"><span>4</span></label>
+              <label><input type="radio" name="h_sev" value="5"><span>5</span></label>
+            </div></div>
+          <label class="field"><span>Notes or goal</span>
+            <textarea id="h_notes" placeholder="For example: more rotation in slow corners"></textarea></label>
+          <div class="q" id="goalAsRow" hidden style="margin-top:12px"><span class="flabel">Read the goal as</span>
+            <div class="seg">
+              <label><input type="radio" name="h_goalAs" value="auto" checked><span>From my words</span></label>
+              <label><input type="radio" name="h_goalAs" value="understeer"><span>Less push</span></label>
+              <label><input type="radio" name="h_goalAs" value="oversteer"><span>More stable</span></label>
+            </div>
+            <div class="hint">"From my words" looks for rotation, push or understeer (less push), or loose, stable, planted or rear (more stable).</div></div>
+        </div>
+
+        <div class="card-head" style="margin:18px 2px 8px"><h2>Top 3 changes to try</h2></div>
+        <p class="sub" style="margin:0 2px 10px">Each change is one step from your current setup. Tap "Plan this" to see it as a dashed marker on the prediction panel.</p>
+        <div id="recs"></div>
+        <div class="card guide" id="guide"></div>
+        <div class="next"><button type="button" class="btn" data-goto="session">Next: Session details and save</button></div>
+      </section>
+
+      <!-- ---------------- SESSION TAB ---------------- -->
+      <section id="tab-session" role="tabpanel" hidden>
+        <div class="card">
+          <h2>Session</h2>
+          <div class="fgrid" style="margin-top:10px">
+            <label class="field"><span>Date</span><input id="f_date" type="date"></label>
+            <label class="field"><span>Track</span><input id="f_track" type="text" placeholder="Track name"></label>
+            <label class="field"><span>Session name</span><input id="f_name" type="text" placeholder="Practice 1, Qualifying"></label>
+            <label class="field"><span>Air temp <span class="opt">deg F, optional</span></span><input id="f_air" type="number" step="any" inputmode="decimal"></label>
+            <label class="field"><span>Track temp <span class="opt">deg F, optional</span></span><input id="f_trk" type="number" step="any" inputmode="decimal"></label>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Tires</h2>
+          <p class="sub">The model has no tire pressure or wear effects. These are logged and checked for odd splits only.</p>
+          <div class="fgrid">
+            <label class="field"><span>Tire age <span class="opt">heat cycles or sessions</span></span><input id="t_age" type="number" step="any" inputmode="decimal"></label>
+            <label class="field"><span>Cold front <span class="opt">psi</span></span><input id="t_coldF" type="number" step="any" inputmode="decimal"></label>
+            <label class="field"><span>Cold rear <span class="opt">psi</span></span><input id="t_coldR" type="number" step="any" inputmode="decimal"></label>
+          </div>
+          <div class="flabel" style="margin-top:14px">Hot pressures <span class="opt" style="font-weight:400">psi</span></div>
+          <div class="car">
+            <div class="front">Front</div>
+            <label class="field"><span>LF</span><input id="t_hotLF" type="number" step="any" inputmode="decimal"></label>
+            <label class="field"><span>RF</span><input id="t_hotRF" type="number" step="any" inputmode="decimal"></label>
+            <label class="field"><span>LR</span><input id="t_hotLR" type="number" step="any" inputmode="decimal"></label>
+            <label class="field"><span>RR</span><input id="t_hotRR" type="number" step="any" inputmode="decimal"></label>
+          </div>
+          <div id="pressNotes"></div>
+        </div>
+        <div class="card">
+          <h2>AIM data <span class="opt" style="font-weight:400;font-size:.9rem;color:var(--ink2)">optional</span></h2>
+          <div class="fgrid" style="margin-top:10px">
+            <label class="field"><span>Max lateral g</span><input id="a_maxg" type="number" step="any" inputmode="decimal"></label>
+            <label class="field"><span>Best lap time</span><input id="a_lap" type="text" placeholder="1:32.4"></label>
+          </div>
+          <div id="aimNote"></div>
+        </div>
+        <div class="card">
+          <h2>Save this session</h2>
+          <div id="saveSummary" class="sub"></div>
+          <button type="button" class="btn" id="btnSave" style="width:100%">Save session to log</button>
+        </div>
+      </section>
+
+      <!-- ---------------- LOG TAB ---------------- -->
+      <section id="tab-log" role="tabpanel" hidden>
+        <div class="card">
+          <h2>Session log</h2>
+          <p class="sub">Kept on this device only. To move it to another phone or laptop, use "Share or save log", then "Import" on the other device.</p>
+          <div class="note" id="storeNote" hidden>Browser storage is blocked, so the log will not be kept after you close this page. Use "Share or save log" before you leave.</div>
+          <div class="row">
+            <button type="button" class="btn" id="btnShare">Share or save log</button>
+            <button type="button" class="btn ghost" id="btnImportLog">Import JSON</button>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <button type="button" class="btn ghost small" id="btnExportJson">Export JSON</button>
+            <button type="button" class="btn ghost small" id="btnExportCsv">Export CSV</button>
+          </div>
+          <input type="file" id="fileImportLog" accept=".json,application/json" hidden>
+        </div>
+        <div id="logList"></div>
+      </section>
+
+      <footer>
+        <div id="dataNote"></div>
+        <div>MECH-446 Advanced Vehicle Dynamics, Kettering University, Fall 2026. Ethan Satterley and Ryan Eichner.</div>
+        <div>The numbers come from the project's MATLAB sweeps.</div>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= ABOUT VIEW ======================= -->
+<div id="viewAbout" hidden>
+  <div class="viewbar"><button type="button" class="btn ghost small" data-back>Back</button><h1>About this tool</h1></div>
+  <div class="box">
+    <h3>How to use</h3>
+    <ol>
+      <li>Setup: enter the setup you ran. The prediction panel moves as you change any number.</li>
+      <li>Handling: pick the complaint or goal. The top 3 changes appear right away.</li>
+      <li>Session: add date, track, tires and AIM numbers, then save. Pick a change with "Plan this" first so the log shows what you tried.</li>
+    </ol>
+  </div>
+  <div class="box">
+    <h3>About the model</h3>
+    <ul>
+      <li>The numbers come from sweeps of a MATLAB/Simulink model of this car (Stage 3, swing axle rear). It covers steady cornering at 30 m/s only.</li>
+      <li>It shows the direction and size of a change, not exact settings.</li>
+      <li>Stability limit [g] is the lateral acceleration where steady cornering turns unstable (the steer angle peak). Higher is better: the rear stays planted further.</li>
+      <li>K at 0.5 g [deg/g] is the understeer gradient. Higher means more understeer (push). Lower means less push.</li>
+      <li>Tire data is estimated and peak grip is a placeholder. Camber never costs grip in the tire model, so camber gains are an upper bound.</li>
+      <li>The model is not validated against the real car yet. Treat every result as an idea to test on track, one change at a time.</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h3>How the prediction works</h3>
+    <ul>
+      <li>The project checked that camber, toe, ballast and spring changes add up almost exactly in the model (within 0.001 g and 0.003 deg/g).</li>
+      <li>So the page takes the baseline car and adds the effect of each group of settings: rear spring and camber, front camber, toe, ballast and sway bar. The Setup tab shows each group's effect.</li>
+      <li>Values between table points are interpolated. Ballast effects are scaled by mass from the 20 lb table, which is an approximation.</li>
+      <li>A sway bar does not add up with the other changes, so the page warns when one is fitted.</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h3>Rules and what can be changed at the track</h3>
+    <ul>
+      <li>GCR 9.1.1 Formula Vee: front camber and toe are unrestricted. Any front anti-sway bar is allowed (not cockpit adjustable). The rear coil spring must be the primary spring with the shock inside. Positive camber stops are allowed. Minimum weight is 1025 lb with driver.</li>
+      <li>At the track the team can change toe, camber, tire pressure and ballast. A spring or a sway bar is a part change.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ======================= MODEL DATA VIEW ======================= -->
+<div id="viewData" hidden>
+  <div class="viewbar"><button type="button" class="btn ghost small" id="dBack">Back</button><h1>Model data</h1></div>
+  <p class="sub">Every number the predictor uses. Edit a value, then press Save. Saved data replaces the built-in data on this device. In any grid you can paste a block of numbers from MATLAB or a spreadsheet into the top left cell you want to fill. A blank cell means no value (only the rear rise grid allows that).</p>
+  <div class="dtools">
+    <div class="row">
+      <button type="button" class="btn small" id="dSave">Save</button>
+      <button type="button" class="btn danger small" id="dReset">Reset to built-in values</button>
+      <button type="button" class="btn ghost small" id="dExport">Export data JSON</button>
+      <button type="button" class="btn ghost small" id="dImport">Import data JSON</button>
+      <input type="file" id="fileImportData" accept=".json,application/json" hidden>
+    </div>
+    <div class="msg" id="dMsg" role="status" aria-live="polite"></div>
+  </div>
+  <div id="editorBody"></div>
+  <footer><div id="dataNote2"></div></footer>
+</div>
+
+</div><!-- end app -->
+<div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toastText"></span><button type="button" id="toastAction" hidden></button></div>
+<script>
+"use strict";
+/* =====================================================================
+   FORMULA VEE SETUP PREDICTOR
+   Section 1: MODEL    (pure math, no page code, easy to test)
+   Section 2: STORAGE  (localStorage with a safe fallback)
+   Section 3: PAGE     (live prediction panel, tabs, log, Model data page)
+   Section 4: TESTS    (type runTests() in the browser console)
+   ===================================================================== */
+
+/* ===================== 1. MODEL ===================== */
+
+const BUILTIN_DATE = "Dec 19, 2026";
+
+/* Built-in data: the project's MATLAB sweeps (Stage 3 model, 30 m/s).
+   The Model data page edits a copy of this object. */
+const BUILTIN = {
+  /* The car as measured. All table effects are measured against these. */
+  baseline: {
+    stab: 0.723,   // stability limit [g]
+    K: 3.03,       // understeer gradient at 0.5 g [deg/g]
+    rise: 1.20,    // rear rise at 0.8 g [in]
+    coldF: 19, coldR: 21,   // cold tire pressures [psi]
+    setup: { rearSpring:150, rearCamber:-3, frontCamber:-2, frontToe:0, rearToe:0, ballast:0, ballastPos:0, bar:0 }
+  },
+  /* Allowed input range and the step used by the + and - buttons */
+  ranges: {
+    rearSpring: { min:100,  max:200, step:25 },
+    rearCamber: { min:-5,   max:-1,  step:0.5 },
+    frontCamber:{ min:-4,   max:-1,  step:0.5 },
+    frontToe:   { min:-0.3, max:0.3, step:0.05 },
+    rearToe:    { min:-0.3, max:0.3, step:0.05 },
+    ballast:    { min:0,    max:40,  step:5 },
+    ballastPos: { min:0,    max:82,  step:5 },
+    bar:        { min:0,    max:80,  step:10 }
+  },
+  /* Rear spring (columns) by rear camber (rows) */
+  gridRC: {
+    springs: [100,125,150,175,200],
+    cambers: [-5,-4,-3,-2,-1],
+    stab: [[0.741,0.780,0.806,0.824,0.836],
+           [0.701,0.738,0.764,0.783,0.797],
+           [0.663,0.697,0.723,0.742,0.757],
+           [0.626,0.658,0.683,0.702,0.717],
+           [0.591,0.620,0.643,0.661,0.676]],
+    K:    [[3.68,3.77,3.82,3.87,3.90],
+           [3.29,3.37,3.43,3.47,3.50],
+           [2.89,2.98,3.03,3.08,3.11],
+           [2.50,2.58,2.64,2.68,2.71],
+           [2.10,2.18,2.24,2.28,2.31]],
+    rise: [[1.70,1.28,1.03,0.86,0.74],
+           [1.88,1.39,1.11,0.93,0.80],
+           [2.11,1.51,1.20,0.99,0.85],
+           [2.34,1.67,1.30,1.08,0.92],
+           [null,1.88,1.44,1.17,0.99]]
+  },
+  /* Front camber line (baseline rear) */
+  frontCamber: { x:[-4,-3,-2,-1], stab:[0.717,0.720,0.723,0.726], K:[2.88,2.95,3.03,3.12] },
+  /* Toe grid, per wheel, + = toe in. Columns = front toe, rows = rear toe */
+  toe: {
+    front: [-0.30,-0.15,0,0.15,0.30],
+    rear:  [0.30,0.15,0,-0.15,-0.30],
+    stab: [[0.728,0.726,0.725,0.723,0.722],
+           [0.727,0.726,0.724,0.722,0.721],
+           [0.727,0.725,0.723,0.721,0.720],
+           [0.726,0.724,0.722,0.720,0.719],
+           [0.724,0.723,0.721,0.719,0.718]],
+    K:    [[3.18,3.13,3.08,3.04,3.00],
+           [3.16,3.11,3.06,3.02,2.98],
+           [3.13,3.08,3.03,2.99,2.95],
+           [3.10,3.05,3.01,2.96,2.92],
+           [3.07,3.02,2.98,2.93,2.89]]
+  },
+  /* Ballast: refLb pounds at 2 in high, by position behind the front axle */
+  ballast: { refLb:20, pos:[0,20.5,41,61.5,82], stab:[0.726,0.718,0.710,0.702,0.694], K:[3.09,3.00,2.91,2.82,2.73] },
+  /* Front sway bar: extra wheel rate in roll at each front wheel */
+  bar: { x:[0,10,20,40,60,80],
+         stab:[0.723,0.669,0.639,0.604,0.585,0.572],
+         K:[3.03,1.89,1.33,0.79,0.52,0.36],
+         roll:[6.79,4.43,3.29,2.17,1.62,1.29],
+         rise:[1.20,1.31,1.36,1.42,1.45,1.46] },
+  /* Size of one candidate change in the recommendation step */
+  candSteps: { rearSpring:25, rearCamber:1, frontCamber:1, frontToe:0.15, rearToe:0.15, ballastLb:20, ballastMove:20, bar:10 },
+  /* Scoring weights and confidence */
+  weights: {
+    conf: { High:1, Medium:0.8, Low:0.6 },
+    oversteerStab:10,        // oversteer rule: points per g of stability limit gained
+    oversteerKPenalty:0.3,   // oversteer rule: points lost per deg/g of K increase
+    understeerStabPenalty:10,// understeer rule: points lost per g of stability limit lost
+    confLevel: { rearSpring:"Medium", rearCamber:"Low", frontCamber:"Low", toe:"Medium", ballast:"Medium", bar:"Medium" }
+  }
+};
+
+const SETUP_KEYS = ["rearSpring","rearCamber","frontCamber","frontToe","rearToe","ballast","ballastPos","bar"];
+
+/* Plain-words reasons that go with each confidence label (from the project report) */
+const CONF_REASON = {
+  rearSpring: "Trend is clear, droop limit and rear pivot data unconfirmed.",
+  rearCamber: "Camber has no grip cost in the tire model, so the gain is an upper bound. Check rear tire temperatures across the tread.",
+  frontCamber:"Same camber reason, and the effect is small.",
+  toe:        "Small effect.",
+  ballast:    "Mass math is exact, tire model is not. Ballast adds weight (car is 1043 lb, GCR minimum 1025 lb).",
+  bar:        "Depends on the estimated front wheel rate. Lowers the stability limit."
+};
+
+/* One-line "why" for each kind of change */
+const WHY = {
+  springUp:   "Cuts rear rise (jacking) in the corner and raises the stability limit with little balance change.",
+  springDown: "The reverse of a stiffer spring: more rear rise in the corner and a lower stability limit.",
+  rcMore:     "Rear camber on a swing axle is set by rear ride height (the coil-over perch). It raises the stability limit but adds push.",
+  rcLess:     "Less negative rear camber lowers the stability limit and takes some push away (reverse of the camber trade).",
+  fcMore:     "More negative front camber lowers K (less push) with almost no change in the stability limit.",
+  fcLess:     "Less negative front camber raises K (more push) with almost no change in the stability limit.",
+  ftIn:       "Front toe in lowers understeer a little.",
+  ftOut:      "Front toe out raises understeer a little.",
+  rtIn:       "Rear toe in raises stability a little and adds a little push.",
+  rtOut:      "Rear toe out lowers stability a little and takes a little push away.",
+  ballFwd:    "Ballast forward: a little more stable, a little more push.",
+  ballBack:   "Ballast back: less push, less stable.",
+  barUp:      "Cuts roll, which cuts camber and rear roll steer understeer. A strong push fix, but it lowers the stability limit.",
+  barDown:    "Less front bar means more roll and more push, with a higher stability limit."
+};
+
+function clamp(v, lo, hi){ return Math.min(hi, Math.max(lo, v)); }
+function roundTo(v, n){ const p = Math.pow(10, n); return Math.round(v * p) / p; }
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+
+/* Find the two table points around x and the fraction t between them.
+   Works for axes that go up or down. x outside the axis is clamped to the end. */
+function bracket(axis, x){
+  const n = axis.length;
+  if (n === 1) return { i0:0, i1:0, t:0 };
+  const lo = Math.min(axis[0], axis[n-1]), hi = Math.max(axis[0], axis[n-1]);
+  x = clamp(x, lo, hi);
+  for (let i = 0; i < n - 1; i++){
+    const a = axis[i], b = axis[i+1];
+    if ((x - a) * (x - b) <= 0) return { i0:i, i1:i+1, t:(x - a) / (b - a) };
+  }
+  return { i0:n-2, i1:n-1, t:1 };
+}
+
+/* 1D linear interpolation */
+function interp1(axis, vals, x){
+  const b = bracket(axis, x);
+  return vals[b.i0] + (vals[b.i1] - vals[b.i0]) * b.t;
+}
+
+/* 2D bilinear interpolation. M[row][col]. cols go with x, rows go with y.
+   Returns null if a needed corner has no value (null). */
+function interp2(cols, rows, M, x, y){
+  const c = bracket(cols, x), r = bracket(rows, y);
+  const corners = [
+    [r.i0, c.i0, (1 - r.t) * (1 - c.t)], [r.i0, c.i1, (1 - r.t) * c.t],
+    [r.i1, c.i0, r.t * (1 - c.t)],       [r.i1, c.i1, r.t * c.t]
+  ];
+  let sum = 0;
+  for (const [ri, ci, w] of corners){
+    if (w < 1e-12) continue;            // a null corner with zero weight is fine
+    const v = M[ri][ci];
+    if (v === null || v === undefined) return null;
+    sum += w * v;
+  }
+  return sum;
+}
+
+/* Put every setup value inside its allowed range. Bad numbers fall back to the baseline value. */
+function clampSetup(s, D){
+  const out = {};
+  for (const k of SETUP_KEYS){
+    const r = D.ranges[k];
+    let v = Number(s[k]);
+    if (s[k] === "" || s[k] === null || s[k] === undefined || !isFinite(v)) v = D.baseline.setup[k];
+    out[k] = clamp(v, r.min, r.max);
+  }
+  return out;
+}
+
+/* Raw table values for one setup. Ballast is returned as an EFFECT (already scaled by mass). */
+function tableValues(s, D){
+  const g = D.gridRC, fc = D.frontCamber, t = D.toe, b = D.ballast, br = D.bar;
+  const scale = s.ballast / b.refLb;   // approximation: effect grows in step with mass
+  return {
+    rc:  { stab: interp2(g.springs, g.cambers, g.stab, s.rearSpring, s.rearCamber),
+           K:    interp2(g.springs, g.cambers, g.K,    s.rearSpring, s.rearCamber),
+           rise: interp2(g.springs, g.cambers, g.rise, s.rearSpring, s.rearCamber) },
+    fc:  { stab: interp1(fc.x, fc.stab, s.frontCamber), K: interp1(fc.x, fc.K, s.frontCamber) },
+    toe: { stab: interp2(t.front, t.rear, t.stab, s.frontToe, s.rearToe),
+           K:    interp2(t.front, t.rear, t.K,    s.frontToe, s.rearToe) },
+    ballast: { stab: scale * (interp1(b.pos, b.stab, s.ballastPos) - D.baseline.stab),
+               K:    scale * (interp1(b.pos, b.K,    s.ballastPos) - D.baseline.K) },
+    bar: { stab: interp1(br.x, br.stab, s.bar), K: interp1(br.x, br.K, s.bar) }
+  };
+}
+
+/* Main prediction: baseline + sum of effects (each effect = table value minus the value at the baseline setup). */
+function predictSetup(setupIn, D){
+  const s = clampSetup(setupIn, D);
+  const base = clampSetup(D.baseline.setup, D);
+  const ts = tableValues(s, D), tb = tableValues(base, D);
+  // Effect of each group of settings, so the page can show where a change comes from
+  const parts = {};
+  for (const g of ["rc", "fc", "toe", "ballast", "bar"]) parts[g] = { stab: ts[g].stab - tb[g].stab, K: ts[g].K - tb[g].K };
+  const effect = (key) => parts.rc[key] + parts.fc[key] + parts.toe[key] + parts.ballast[key] + parts.bar[key];
+  const stab = D.baseline.stab + effect("stab");
+  const K = D.baseline.K + effect("K");
+  return {
+    setup: s, stab, K, parts,
+    dStab: stab - D.baseline.stab, dK: K - D.baseline.K,
+    rise: ts.rc.rise,                                   // spring and camber grid only, may be null
+    dRise: ts.rc.rise === null ? null : ts.rc.rise - D.baseline.rise
+  };
+}
+
+/* ----- Recommendation step ----- */
+
+/* Which scoring rule to use: "oversteer", "understeer", or null if the goal text does not say. */
+function modeFromHandling(h){
+  if (h.type === "understeer") return "understeer";
+  if (h.type === "oversteer") return "oversteer";
+  const text = (h.notes || "").toLowerCase();
+  const under = /\b(rotation|rotate|rotating|push|pushing|understeer|turn-in)\b/.test(text);
+  const over  = /\b(loose|stable|stability|planted|rear|oversteer|snap|snappy)\b/.test(text);
+  if (under && !over) return "understeer";
+  if (over && !under) return "oversteer";
+  return null;
+}
+
+function scoreChange(mode, dStab, dK, D){
+  const w = D.weights;
+  if (mode === "oversteer") return dStab * w.oversteerStab - Math.max(0, dK) * w.oversteerKPenalty;
+  return -dK - Math.max(0, -dStab) * w.understeerStabPenalty;
+}
+
+function fmtToe(v){ const r = roundTo(v, 3); return r > 0 ? "+" + r : String(r); }
+
+/* All one-step changes from the current setup, kept inside the ranges. */
+function makeCandidates(cur, D){
+  const st = D.candSteps, R = D.ranges, list = [];
+  function push(c){
+    const changed = SETUP_KEYS.some(k => Math.abs(c.next[k] - cur[k]) > 1e-9);
+    if (changed) list.push(c);
+  }
+  const withPatch = (patch) => clampSetup(Object.assign({}, cur, patch), D);
+
+  for (const dir of [1, -1]){
+    // Rear spring
+    let n = withPatch({ rearSpring: cur.rearSpring + dir * st.rearSpring });
+    push({ group:"rearSpring", next:n, why: dir > 0 ? "springUp" : "springDown",
+           text: `${dir > 0 ? "Stiffen" : "Soften"} the rear spring from ${roundTo(cur.rearSpring,2)} to ${roundTo(n.rearSpring,2)} lb/in` });
+    // Rear camber (dir > 0 means more negative)
+    n = withPatch({ rearCamber: cur.rearCamber - dir * st.rearCamber });
+    push({ group:"rearCamber", next:n, why: dir > 0 ? "rcMore" : "rcLess",
+           text: `Use ${dir > 0 ? "more" : "less"} negative rear camber, from ${roundTo(cur.rearCamber,2)} to ${roundTo(n.rearCamber,2)} deg` });
+    // Front camber
+    n = withPatch({ frontCamber: cur.frontCamber - dir * st.frontCamber });
+    push({ group:"frontCamber", next:n, why: dir > 0 ? "fcMore" : "fcLess",
+           text: `Use ${dir > 0 ? "more" : "less"} negative front camber, from ${roundTo(cur.frontCamber,2)} to ${roundTo(n.frontCamber,2)} deg` });
+    // Toe (dir > 0 means more toe in)
+    n = withPatch({ frontToe: cur.frontToe + dir * st.frontToe });
+    push({ group:"toe", next:n, why: dir > 0 ? "ftIn" : "ftOut",
+           text: `Move front toe toward ${dir > 0 ? "toe in" : "toe out"}, from ${fmtToe(cur.frontToe)} to ${fmtToe(n.frontToe)} deg per wheel` });
+    n = withPatch({ rearToe: cur.rearToe + dir * st.rearToe });
+    push({ group:"toe", next:n, why: dir > 0 ? "rtIn" : "rtOut",
+           text: `Move rear toe toward ${dir > 0 ? "toe in" : "toe out"}, from ${fmtToe(cur.rearToe)} to ${fmtToe(n.rearToe)} deg per wheel` });
+    // Front sway bar
+    n = withPatch({ bar: cur.bar + dir * st.bar });
+    push({ group:"bar", next:n, why: dir > 0 ? "barUp" : "barDown",
+           text: dir > 0 ? `Add front sway bar, from ${roundTo(cur.bar,2)} to ${roundTo(n.bar,2)} lb/in extra wheel rate in roll`
+                         : `Reduce the front sway bar from ${roundTo(cur.bar,2)} to ${roundTo(n.bar,2)} lb/in` });
+  }
+
+  // Ballast: add at the front axle or at the rear axle. Mass is capped at the range maximum.
+  const room = R.ballast.max - cur.ballast;
+  const addLb = Math.min(st.ballastLb, room);
+  if (addLb >= 1){
+    const total = cur.ballast + addLb;
+    for (const [where, pos] of [["front", R.ballastPos.min], ["rear", R.ballastPos.max]]){
+      // Mass-weighted position of the combined ballast (the effect is nearly linear in position)
+      const avgPos = (cur.ballast * cur.ballastPos + addLb * pos) / total;
+      const n = withPatch({ ballast: total, ballastPos: avgPos });
+      const extra = cur.ballast > 0 ? ` (total ${roundTo(total,1)} lb, centered ${roundTo(avgPos,1)} in behind the front axle)` : "";
+      push({ group:"ballast", next:n, why: where === "front" ? "ballFwd" : "ballBack",
+             text: `Add ${roundTo(addLb,1)} lb of ballast at the ${where} axle${extra}` });
+    }
+  }
+  // Ballast: move what is already on the car
+  if (cur.ballast > 0){
+    for (const dir of [-1, 1]){
+      const n = withPatch({ ballastPos: cur.ballastPos + dir * st.ballastMove });
+      push({ group:"ballast", next:n, why: dir < 0 ? "ballFwd" : "ballBack",
+             text: `Move the ballast ${dir < 0 ? "forward" : "back"}, from ${roundTo(cur.ballastPos,1)} to ${roundTo(n.ballastPos,1)} in behind the front axle` });
+    }
+  }
+  return list;
+}
+
+/* Predict every candidate, score it, weight by confidence, drop zero or negative scores, return the top 3. */
+function rankCandidates(cur, curPred, mode, D){
+  const out = [];
+  for (const c of makeCandidates(cur, D)){
+    const p = predictSetup(c.next, D);
+    const dS = p.stab - curPred.stab, dK = p.K - curPred.K;
+    const level = D.weights.confLevel[c.group];
+    const score = scoreChange(mode, dS, dK, D) * D.weights.conf[level];
+    if (score <= 1e-9) continue;
+    out.push(Object.assign({}, c, { pred:p, dS, dK, level, score }));
+  }
+  out.sort((a, b) => b.score - a.score);
+  return out.slice(0, 3);
+}
+
+/* Check a data object (built-in, saved or imported). Returns a list of problems, empty if fine. */
+function validateData(D){
+  const errs = [];
+  const isNum = v => typeof v === "number" && isFinite(v);
+  const mono = a => a.every((v,i) => i === 0 || v > a[i-1]) || a.every((v,i) => i === 0 || v < a[i-1]);
+  function axis(name, a){
+    if (!Array.isArray(a) || a.length < 2 || !a.every(isNum)) { errs.push(`${name}: needs at least 2 numbers`); return false; }
+    if (!mono(a)) { errs.push(`${name}: values must keep going up or keep going down`); return false; }
+    return true;
+  }
+  function vec(name, v, n){
+    if (!Array.isArray(v) || v.length !== n || !v.every(isNum)) errs.push(`${name}: needs ${n} numbers`);
+  }
+  function mat(name, M, rows, cols, nullable){
+    if (!Array.isArray(M) || M.length !== rows) { errs.push(`${name}: needs ${rows} rows`); return; }
+    M.forEach((row, i) => {
+      if (!Array.isArray(row) || row.length !== cols) { errs.push(`${name}: row ${i+1} needs ${cols} values`); return; }
+      row.forEach((v, j) => { if (!(isNum(v) || (nullable && v === null))) errs.push(`${name}: row ${i+1}, column ${j+1} is not a number`); });
+    });
+  }
+  try {
+    const need = ["baseline","ranges","gridRC","frontCamber","toe","ballast","bar","candSteps","weights"];
+    for (const k of need) if (!D || typeof D[k] !== "object" || D[k] === null) errs.push(`Missing section: ${k}`);
+    if (errs.length) return errs;
+    for (const k of ["stab","K","rise","coldF","coldR"]) if (!isNum(D.baseline[k])) errs.push(`Baseline ${k} is not a number`);
+    for (const k of SETUP_KEYS){
+      if (!isNum(D.baseline.setup[k])) errs.push(`Baseline setup ${k} is not a number`);
+      const r = D.ranges[k];
+      if (!r || !isNum(r.min) || !isNum(r.max) || !isNum(r.step) || r.min >= r.max || r.step <= 0) errs.push(`Range for ${k}: needs min below max and a step above 0`);
+    }
+    const g = D.gridRC;
+    if (axis("Rear springs", g.springs) && axis("Rear cambers", g.cambers)){
+      mat("Rear spring and camber, stability limit", g.stab, g.cambers.length, g.springs.length, false);
+      mat("Rear spring and camber, K", g.K, g.cambers.length, g.springs.length, false);
+      mat("Rear spring and camber, rear rise", g.rise, g.cambers.length, g.springs.length, true);
+    }
+    if (axis("Front camber axis", D.frontCamber.x)){
+      vec("Front camber, stability limit", D.frontCamber.stab, D.frontCamber.x.length);
+      vec("Front camber, K", D.frontCamber.K, D.frontCamber.x.length);
+    }
+    const t = D.toe;
+    if (axis("Front toe axis", t.front) && axis("Rear toe axis", t.rear)){
+      mat("Toe, stability limit", t.stab, t.rear.length, t.front.length, false);
+      mat("Toe, K", t.K, t.rear.length, t.front.length, false);
+    }
+    if (!isNum(D.ballast.refLb) || D.ballast.refLb <= 0) errs.push("Ballast reference mass must be above 0");
+    if (axis("Ballast position axis", D.ballast.pos)){
+      vec("Ballast, stability limit", D.ballast.stab, D.ballast.pos.length);
+      vec("Ballast, K", D.ballast.K, D.ballast.pos.length);
+    }
+    if (axis("Sway bar axis", D.bar.x)){
+      for (const [k, label] of [["stab","stability limit"],["K","K"],["roll","roll gradient"],["rise","rear rise"]]) vec("Sway bar, " + label, D.bar[k], D.bar.x.length);
+    }
+    for (const k of Object.keys(BUILTIN.candSteps)) if (!isNum(D.candSteps[k]) || D.candSteps[k] <= 0) errs.push(`Candidate step ${k} must be above 0`);
+    for (const k of ["High","Medium","Low"]) if (!isNum(D.weights.conf && D.weights.conf[k])) errs.push(`Confidence weight ${k} is not a number`);
+    for (const k of ["oversteerStab","oversteerKPenalty","understeerStabPenalty"]) if (!isNum(D.weights[k])) errs.push(`Weight ${k} is not a number`);
+    for (const k of Object.keys(BUILTIN.weights.confLevel)){
+      if (!["High","Medium","Low"].includes(D.weights.confLevel && D.weights.confLevel[k])) errs.push(`Confidence level for ${k} must be High, Medium or Low`);
+    }
+  } catch (e) {
+    errs.push("The data has the wrong shape (a section is missing or damaged).");
+  }
+  return errs;
+}
+
+/* ===================== 2. STORAGE ===================== */
+/* localStorage can be blocked (private mode, file:// in some browsers). Everything below keeps working
+   from memory if that happens, and the page shows a note. */
+const LOG_KEY = "fvPredictor.log.v1", DATA_KEY = "fvPredictor.data.v1", SEEN_KEY = "fvPredictor.aboutSeen";
+let storageOk = true;
+const memStore = {};
+function storeGet(k){
+  try { const v = localStorage.getItem(k); return v === null && memStore[k] !== undefined ? memStore[k] : v; }
+  catch (e) { storageOk = false; return memStore[k] !== undefined ? memStore[k] : null; }
+}
+function storeSet(k, v){
+  memStore[k] = v;
+  try { localStorage.setItem(k, v); return true; } catch (e) { storageOk = false; return false; }
+}
+function storeRemove(k){
+  delete memStore[k];
+  try { localStorage.removeItem(k); } catch (e) { storageOk = false; }
+}
+
+/* ======= end of the model and storage code; the page code starts below ======= */
+/* ===================== 3. PAGE ===================== */
+/* Everything is live: any change in any input calls update(), which predicts the current setup,
+   ranks the top 3 changes and redraws the prediction panel, the group effects and the guidance. */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
+
+/* ---------- Active data and log ---------- */
+function loadData(){
+  const raw = storeGet(DATA_KEY);
+  if (raw){
+    try { const d = JSON.parse(raw); if (!validateData(d).length) return d; } catch (e) { /* use built-in */ }
+  }
+  return clone(BUILTIN);
+}
+let DATA = loadData();
+
+function loadLog(){
+  try { const a = JSON.parse(storeGet(LOG_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+}
+let log = loadLog();
+function saveLog(){ return storeSet(LOG_KEY, JSON.stringify(log)); }
+
+/* ---------- Setup inputs, grouped the same way the prediction adds effects ---------- */
+const FIELD = {
+  rearSpring:  { label:"Rear spring",        unit:"lb/in", part:true },
+  rearCamber:  { label:"Rear camber",        unit:"deg", signed:true },
+  frontCamber: { label:"Front camber",       unit:"deg", signed:true },
+  frontToe:    { label:"Front toe per wheel", unit:"deg, + = in", signed:true },
+  rearToe:     { label:"Rear toe per wheel",  unit:"deg, + = in", signed:true },
+  ballast:     { label:"Ballast",            unit:"lb" },
+  ballastPos:  { label:"Ballast position",   unit:"in behind front axle" },
+  bar:         { label:"Front sway bar",     unit:"lb/in extra wheel rate in roll", part:true }
+};
+const GROUPS = [
+  { id:"rc", title:"Rear spring and rear camber", keys:["rearSpring","rearCamber"],
+    help:"Stiffer spring: less rear rise (jacking) and a higher stability limit, with little balance change. More negative camber: higher stability limit but more push. Rear camber on a swing axle is set by rear ride height (the coil-over perch)." },
+  { id:"fc", title:"Front camber", keys:["frontCamber"],
+    help:"Small effect. More negative front camber gives a little less push." },
+  { id:"toe", title:"Toe", keys:["frontToe","rearToe"],
+    help:"Per wheel, + = toe in. Front toe in: a little less push. Rear toe in: a little more stable and a little more push." },
+  { id:"ballast", title:"Ballast", keys:["ballast","ballastPos"],
+    help:"Forward: a little more stable, a little more push. Back: less push, less stable. Car is 1043 lb, GCR minimum is 1025 lb." },
+  { id:"bar", title:"Front sway bar", keys:["bar"],
+    help:"Cuts roll: a strong push fix, but it lowers the stability limit." }
+];
+const BAR_WARNING = "With a sway bar fitted, the combined result is less certain. In the model the real K was 0.20 deg/g lower than the sum and the stability limit 0.009 g lower for a 20 lb/in bar.";
+
+function pct(v, lo, hi){ return clamp((v - lo) / (hi - lo), 0, 1) * 100; }
+
+function buildSetup(){
+  $("groups").innerHTML = GROUPS.map(g => `
+    <div class="card group" id="g_${g.id}">
+      <div class="card-head"><h3>${esc(g.title)}</h3><button type="button" class="linkbtn" data-reset-group="${g.id}">Set to baseline</button></div>
+      <div class="effects" id="e_${g.id}"></div>
+      <p class="help">${esc(g.help)}</p>
+      ${g.keys.map(ctlHtml).join("")}
+      <div id="n_${g.id}"></div>
+    </div>`).join("");
+  applyRanges();
+}
+function ctlHtml(k){
+  const f = FIELD[k];
+  return `<div class="ctl" id="c_${k}">
+    <div class="ctl-top">
+      <label for="s_${k}" class="ctl-label">${esc(f.label)} <span class="u">${esc(f.unit)}</span>${f.part ? '<span class="tag">part change</span>' : ""}</label>
+      <div class="stepper">
+        <button type="button" data-step="${k}" data-dir="-1" aria-label="Decrease ${esc(f.label)}">&minus;</button>
+        <input id="s_${k}" type="number" step="any" class="num" ${f.signed ? "" : 'inputmode="decimal"'}>
+        <button type="button" data-step="${k}" data-dir="1" aria-label="Increase ${esc(f.label)}">+</button>
+      </div>
+    </div>
+    <div class="slider"><input type="range" id="r_${k}" aria-label="${esc(f.label)} slider"><span class="basetick" id="bt_${k}"></span></div>
+    <div class="ctl-foot num"><span id="mn_${k}"></span><span id="bv_${k}"></span><span id="mx_${k}"></span></div>
+    <div class="adj" id="a_${k}"></div>
+  </div>`;
+}
+
+/* Range limits, slider limits and the baseline tick. Called again when the model data changes. */
+function applyRanges(){
+  for (const k of SETUP_KEYS){
+    const r = DATA.ranges[k], b = DATA.baseline.setup[k], rg = $("r_" + k);
+    rg.min = r.min; rg.max = r.max; rg.step = r.step;
+    $("s_" + k).min = r.min; $("s_" + k).max = r.max;
+    $("mn_" + k).textContent = r.min; $("mx_" + k).textContent = r.max;
+    $("bv_" + k).textContent = "baseline " + b;
+    const p = pct(b, r.min, r.max);
+    $("bt_" + k).style.left = `calc(${p}% + ${(0.5 - p / 100) * 18}px)`;   // line up with the slider thumb
+  }
+}
+
+function setSetup(k, v){ $("s_" + k).value = v; $("r_" + k).value = v; }
+
+/* Clamp one input to its range and say so if it moved */
+function clampField(k){
+  const inp = $("s_" + k), r = DATA.ranges[k], raw = inp.value.trim();
+  const v = Number(raw);
+  if (raw === "" || !isFinite(v)){
+    setSetup(k, DATA.baseline.setup[k]);
+    $("a_" + k).textContent = raw === "" ? "" : "Not a number, so it was reset to the baseline value.";
+    return;
+  }
+  const c = roundTo(clamp(v, r.min, r.max), 4);
+  $("a_" + k).textContent = c !== v ? `Moved to ${c} to stay in the allowed range (${r.min} to ${r.max}).` : "";
+  setSetup(k, c);
+}
+function stepField(k, dir){
+  const r = DATA.ranges[k];
+  let v = Number($("s_" + k).value);
+  if (!isFinite(v) || $("s_" + k).value.trim() === "") v = DATA.baseline.setup[k];
+  $("s_" + k).value = roundTo(v + dir * r.step, 4);
+  clampField(k);
+}
+function fillSetup(s){ for (const k of SETUP_KEYS){ $("s_" + k).value = s[k] == null ? DATA.baseline.setup[k] : s[k]; $("a_" + k).textContent = ""; clampField(k); } }
+
+/* ---------- Read and fill the whole form ---------- */
+const radio = name => { const r = document.querySelector(`input[name="${name}"]:checked`); return r ? r.value : null; };
+function setRadio(name, v){ const r = document.querySelector(`input[name="${name}"][value="${v}"]`); if (r) r.checked = true; }
+function optNum(id){ const v = $(id).value.trim(); if (v === "") return null; const n = Number(v); return isFinite(n) ? n : null; }
+function setVal(id, v){ $(id).value = v === null || v === undefined ? "" : v; }
+
+function readForm(){
+  const setup = {};
+  for (const k of SETUP_KEYS) setup[k] = $("s_" + k).value;
+  return {
+    date: $("f_date").value, track: $("f_track").value.trim(), name: $("f_name").value.trim(),
+    airTemp: optNum("f_air"), trackTemp: optNum("f_trk"),
+    setup: clampSetup(setup, DATA),
+    tires: { age: optNum("t_age"), coldF: optNum("t_coldF"), coldR: optNum("t_coldR"),
+             hotLF: optNum("t_hotLF"), hotRF: optNum("t_hotRF"), hotLR: optNum("t_hotLR"), hotRR: optNum("t_hotRR") },
+    handling: { type: radio("h_type"), where: radio("h_where"), speed: radio("h_speed"), severity: Number(radio("h_sev")),
+                notes: $("h_notes").value.trim(), goalAs: radio("h_goalAs") },
+    aim: { maxG: optNum("a_maxg"), lap: $("a_lap").value.trim() }
+  };
+}
+function fillForm(r){
+  setVal("f_date", r.date); setVal("f_track", r.track); setVal("f_name", r.name);
+  setVal("f_air", r.airTemp); setVal("f_trk", r.trackTemp);
+  fillSetup(r.setup || DATA.baseline.setup);
+  const t = r.tires || {};
+  for (const k of ["age","coldF","coldR","hotLF","hotRF","hotLR","hotRR"]) setVal("t_" + k, t[k]);
+  const h = r.handling || {};
+  setRadio("h_type", h.type || "understeer"); setRadio("h_where", h.where || "middle"); setRadio("h_speed", h.speed || "both");
+  setRadio("h_sev", h.severity || 3); setRadio("h_goalAs", h.goalAs || "auto"); setVal("h_notes", h.notes || "");
+  const a = r.aim || {};
+  setVal("a_maxg", a.maxG); setVal("a_lap", a.lap);
+}
+function todayStr(){ const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+function lastSession(){ return log.length ? log.slice().sort((a, b) => String(b.savedAt).localeCompare(String(a.savedAt)))[0] : null; }
+
+/* Start state: last saved setup, or the baseline car */
+function resetForm(){
+  const last = lastSession();
+  fillForm({
+    date: todayStr(), setup: last ? last.setup : DATA.baseline.setup,
+    tires: { coldF: last && last.tires && last.tires.coldF != null ? last.tires.coldF : DATA.baseline.coldF,
+             coldR: last && last.tires && last.tires.coldR != null ? last.tires.coldR : DATA.baseline.coldR }
+  });
+}
+
+/* ---------- Formatting ---------- */
+function signed(v, d){ const r = Number(v.toFixed(d)); return (r > 0 ? "+" : r < 0 ? "\u2212" : "") + Math.abs(r).toFixed(d); }
+function stabChip(d){
+  if (Math.abs(d) < 0.0005) return { cls:"", text:"same as baseline" };
+  const word = d > 0 ? (d < 0.005 ? "slightly more stable" : "more stable") : (d > -0.005 ? "slightly less stable" : "less stable");
+  return { cls: d > 0 ? "up" : "down", text: `${signed(d, 3)} g, ${word}` };
+}
+function kChip(d){
+  if (Math.abs(d) < 0.005) return { cls:"", text:"same as baseline" };
+  const word = d > 0 ? (d < 0.05 ? "slightly more push" : "more push") : (d > -0.05 ? "slightly less push" : "less push");
+  return { cls: d > 0 ? "push" : "free", text: `${signed(d, 2)}, ${word}` };
+}
+const chipHtml = c => `<span class="chip ${c.cls}">${esc(c.text)}</span>`;
+
+/* Scale limits for the panel, taken from the tables so they follow edited data */
+function scaleLimits(){
+  const D = DATA, flat = a => [].concat(...a);
+  const s = flat(D.gridRC.stab).concat(D.bar.stab, D.ballast.stab, flat(D.toe.stab), D.frontCamber.stab);
+  const k = flat(D.gridRC.K).concat(D.bar.K, D.ballast.K, flat(D.toe.K), D.frontCamber.K);
+  return { s:[Math.min(...s) - 0.02, Math.max(...s) + 0.02], k:[Math.min(...k) - 0.2, Math.max(...k) + 0.2] };
+}
+
+/* ---------- Live update ---------- */
+let state = null;
+let plannedText = null;    // the planned change is remembered by its text so it survives redraws
+
+function modeFor(h){
+  if (h.type === "goal" && h.goalAs && h.goalAs !== "auto") return h.goalAs;
+  return modeFromHandling(h);
+}
+
+function update(){
+  const rec = readForm();
+  const pred = predictSetup(rec.setup, DATA);
+  const mode = modeFor(rec.handling);
+  const cands = mode ? rankCandidates(pred.setup, pred, mode, DATA) : [];
+  let plannedIdx = plannedText ? cands.findIndex(c => c.text === plannedText) : -1;
+  if (plannedIdx < 0) plannedText = null;
+  state = { rec, pred, mode, cands, plannedIdx };
+  renderReadout(); renderGroups(); renderRecs(); renderGuidance(); renderSession();
+}
+
+function setScale(id, base, cur, ghost, lim, cls){
+  const el = $(id), pb = pct(base, lim[0], lim[1]), pc = pct(cur, lim[0], lim[1]);
+  el.querySelector(".tick").style.left = pb + "%";
+  el.querySelector(".dot").style.left = pc + "%";
+  const fill = el.querySelector(".fill");
+  fill.style.left = Math.min(pb, pc) + "%"; fill.style.width = Math.abs(pc - pb) + "%";
+  fill.style.background = `var(--${cls || "same"}-bar, transparent)`;
+  const g = el.querySelector(".ghost");
+  if (ghost === null) g.hidden = true; else { g.hidden = false; g.style.left = pct(ghost, lim[0], lim[1]) + "%"; }
+}
+
+function renderReadout(){
+  const { pred:p, rec, cands, plannedIdx } = state;
+  const lim = scaleLimits();
+  const plan = plannedIdx >= 0 ? cands[plannedIdx] : null;
+  $("vStab").textContent = p.stab.toFixed(3);
+  $("vK").textContent = p.K.toFixed(2);
+  const cs = stabChip(p.dStab), ck = kChip(p.dK);
+  $("cStab").className = "chip " + cs.cls; $("cStab").textContent = cs.text;
+  $("cK").className = "chip " + ck.cls; $("cK").textContent = ck.text;
+  setScale("scStab", DATA.baseline.stab, p.stab, plan ? plan.pred.stab : null, lim.s, cs.cls);
+  setScale("scK", DATA.baseline.K, p.K, plan ? plan.pred.K : null, lim.k, ck.cls);
+
+  const lines = [];
+  lines.push(`<span class="basel">Baseline car: ${DATA.baseline.stab.toFixed(3)} g, K ${DATA.baseline.K.toFixed(2)} deg/g</span>`);
+  if (p.rise !== null) lines.push(`<span>Rear rise at 0.8 g: <b class="num">${p.rise.toFixed(2)} in</b> (${signed(p.dRise, 2)} vs baseline)</span>`);
+  if (rec.aim.maxG != null) lines.push(`<span>AIM max lateral g: <b class="num">${esc(rec.aim.maxG)} g</b> measured, next to the model limit of ${p.stab.toFixed(3)} g</span>`);
+  if (plan) lines.push(`<span>Dashed marker: <b>${esc(plan.text)}</b> gives ${plan.pred.stab.toFixed(3)} g, K ${plan.pred.K.toFixed(2)}</span>`);
+  if (p.setup.bar > 0) lines.push(`<span class="warnline">Sway bar fitted: this result is less certain.</span>`);
+  if (p.K < 0.3) lines.push(`<span class="warnline">K is near or below zero, close to neutral or oversteer in the model.</span>`);
+  $("roFoot").innerHTML = lines.join("");
+}
+
+function renderGroups(){
+  const p = state.pred, base = clampSetup(DATA.baseline.setup, DATA);
+  for (const g of GROUPS){
+    const e = p.parts[g.id];
+    const changed = g.keys.some(k => Math.abs(p.setup[k] - base[k]) > 1e-9);
+    $("g_" + g.id).classList.toggle("changed", changed);
+    if (!changed) $("e_" + g.id).innerHTML = `<span class="chip">at baseline, no effect</span>`;
+    else {
+      const s = stabChip(e.stab), k = kChip(e.K);
+      $("e_" + g.id).innerHTML =
+        `<span class="chip ${s.cls}">Stability ${signed(e.stab, 3)} g</span><span class="chip ${k.cls}">K ${signed(e.K, 2)} deg/g</span>`;
+    }
+  }
+  // Notes that belong to one group
+  const notes = { rc:"", ballast:"", bar:"" };
+  if (p.rise === null) notes.rc = `<div class="note">Rear rise is not shown: the model table has no value at this spring and camber.</div>`;
+  $("c_ballastPos").classList.toggle("dim", p.setup.ballast === 0);
+  if (p.setup.ballast === 0) notes.ballast = `<div class="hint">Position has no effect until ballast is added.</div>`;
+  else if (Math.abs(p.setup.ballast - DATA.ballast.refLb) > 1e-9) notes.ballast = `<div class="note">The effect is scaled from the ${DATA.ballast.refLb} lb table by mass (ballast lb / ${DATA.ballast.refLb}). This is an approximation.</div>`;
+  if (p.setup.bar > 0) notes.bar = `<div class="note"><b>Less certain.</b> ${esc(BAR_WARNING)}</div>`;
+  for (const id of ["rc","ballast","bar"]) $("n_" + id).innerHTML = notes[id];
+}
+
+function renderRecs(){
+  const { rec, mode, cands, plannedIdx, pred } = state;
+  $("goalAsRow").hidden = rec.handling.type !== "goal";
+  let html = "";
+  if (!mode){
+    html = `<div class="card"><p><b>Pick how to read your goal.</b> The words do not clearly say less push or more stable. Choose one under "Read the goal as" above.</p></div>`;
+  } else if (!cands.length){
+    html = `<div class="card"><p>The model found no one-step change that helps with this. See the guidance below.</p></div>`;
+  } else {
+    if (rec.handling.type === "goal") html += `<p class="sub" style="margin:0 2px 8px">Goal read as: <b>${mode === "understeer" ? "less push" : "more stable"}</b>.</p>`;
+    html += cands.map((c, i) => {
+      const planned = i === plannedIdx;
+      return `<article class="card rec ${planned ? "planned" : ""}">
+        <div class="rec-head"><span class="rank">${i + 1}</span><h3>${esc(c.text)}</h3></div>
+        <div class="rec-nums num">
+          <div><span class="k">Stability limit</span>${pred.stab.toFixed(3)} &rarr; <b>${c.pred.stab.toFixed(3)} g</b><br>${chipHtml(stabChip(c.dS))}</div>
+          <div><span class="k">K at 0.5 g</span>${pred.K.toFixed(2)} &rarr; <b>${c.pred.K.toFixed(2)} deg/g</b><br>${chipHtml(kChip(c.dK))}</div>
+        </div>
+        <div class="conf"><span class="badge ${c.level}">${c.level} confidence</span>${esc(CONF_REASON[c.group])}</div>
+        <p class="why"><b>Why:</b> ${esc(WHY[c.why])}</p>
+        ${rec.handling.where !== "middle" ? `<div class="note">The model covers steady mid-corner only. This change is from mid-corner results.</div>` : ""}
+        ${c.next.bar > 0 ? `<div class="note">A sway bar is in this setup, so the combined result is less certain.</div>` : ""}
+        ${c.group === "ballast" ? `<div class="hint" style="margin-bottom:8px">Ballast effect is scaled by mass from the ${DATA.ballast.refLb} lb table (approximation).</div>` : ""}
+        <div class="row">
+          <button type="button" class="btn ${planned ? "on" : "ghost"}" data-plan="${i}">${planned ? "Planned (tap to clear)" : "Plan this"}</button>
+          <button type="button" class="btn soft" data-apply="${i}">Apply to setup</button>
+        </div>
+      </article>`;
+    }).join("");
+  }
+  $("recs").innerHTML = html;
+}
+
+function pressureNotes(t){
+  const out = [], have = (...k) => k.every(x => t[x] !== null && t[x] !== undefined);
+  if (have("hotLF","hotRF") && Math.abs(t.hotLF - t.hotRF) > 1) out.push(`Front hot pressures differ left to right by ${Math.abs(t.hotLF - t.hotRF).toFixed(1)} psi.`);
+  if (have("hotLR","hotRR") && Math.abs(t.hotLR - t.hotRR) > 1) out.push(`Rear hot pressures differ left to right by ${Math.abs(t.hotLR - t.hotRR).toFixed(1)} psi.`);
+  if (have("hotLF","hotRF","hotLR","hotRR","coldF","coldR")){
+    const hot = (t.hotLF + t.hotRF) / 2 - (t.hotLR + t.hotRR) / 2, cold = t.coldF - t.coldR;
+    if (Math.abs(hot - cold) > 1) out.push(`The front to rear hot split (${signed(hot,1)} psi) is more than 1 psi away from the cold split you set (${signed(cold,1)} psi).`);
+  }
+  return out;
+}
+
+function renderGuidance(){
+  const { rec, cands } = state, h = rec.handling;
+  const items = [];
+  items.push(`<li><b>Tire pressure and tire age:</b> the model has no pressure or wear effects, so it gives no pressure advice.</li>`);
+  pressureNotes(rec.tires).forEach(x => items.push(`<li>${esc(x)} Check this against what the team usually runs.</li>`));
+  if (h.where !== "middle") items.push(`<li><b>Corner ${h.where}:</b> braking and throttle are not in the model, so it cannot judge corner ${h.where} directly.</li>`);
+  if (h.severity >= 4 && (!cands.length || cands.every(c => c.level === "Low"))) items.push(`<li><b>Severity ${h.severity} with no clear model fix:</b> check the car first (tire pressures, toe settings, loose parts) before changing setup.</li>`);
+  if (rec.aim.maxG != null) items.push(`<li><b>AIM max lateral g ${esc(rec.aim.maxG)} g</b> vs model stability limit ${state.pred.stab.toFixed(3)} g. Logging it every session will let the team calibrate the model later.</li>`);
+  $("guide").innerHTML = `<h3>Not from the model: general guidance</h3><ul>${items.join("")}</ul>`;
+}
+
+function renderSession(){
+  const { rec, pred, cands, plannedIdx } = state;
+  const pn = pressureNotes(rec.tires);
+  $("pressNotes").innerHTML = pn.map(x => `<div class="note">${esc(x)} The model gives no pressure advice.</div>`).join("");
+  $("aimNote").innerHTML = rec.aim.maxG != null
+    ? `<div class="hint">Model stability limit for this setup: ${pred.stab.toFixed(3)} g. These are different measures, but logging AIM max g every session will let the team calibrate the model later.</div>` : "";
+  const plan = plannedIdx >= 0 ? cands[plannedIdx] : null;
+  $("saveSummary").innerHTML = `Saves the setup, tires, handling notes and the prediction (${pred.stab.toFixed(3)} g, K ${pred.K.toFixed(2)}).<br>` +
+    (plan ? `Planned change: <b>${esc(plan.text)}</b>.` : `No planned change yet. Pick one with "Plan this" in Handling if you want it in the log.`);
+}
+
+/* ---------- Tabs, views, toast ---------- */
+function showTab(name){
+  for (const b of document.querySelectorAll(".tabs button")) b.setAttribute("aria-selected", String(b.dataset.tab === name));
+  for (const t of ["setup","handling","session","log"]) $("tab-" + t).hidden = t !== name;
+  window.scrollTo({ top: 0 });
+}
+let toastTimer = null;
+function toast(text, actionLabel, action){
+  $("toastText").textContent = text;
+  const b = $("toastAction");
+  b.hidden = !actionLabel; b.textContent = actionLabel || "";
+  b.onclick = () => { $("toast").hidden = true; if (action) action(); };
+  $("toast").hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $("toast").hidden = true; }, actionLabel ? 6000 : 3500);
+}
+
+/* ---------- Actions ---------- */
+function sameAsLast(){
+  const last = lastSession();
+  if (!last){ toast("There is no saved session yet."); return; }
+  fillSetup(last.setup);
+  if (last.tires){ setVal("t_coldF", last.tires.coldF); setVal("t_coldR", last.tires.coldR); }
+  update();
+  toast(`Setup copied from ${last.date || "the last session"}${last.track ? ", " + last.track : ""}.`);
+}
+function allToBaseline(){
+  const before = readForm().setup;
+  fillSetup(DATA.baseline.setup); update();
+  toast("All settings set to the baseline car.", "Undo", () => { fillSetup(before); update(); });
+}
+function loadExample(){
+  plannedText = null;
+  fillForm({
+    date: todayStr(), track:"Grattan (EXAMPLE)", name:"Example session", airTemp:72, trackTemp:95,
+    setup: DATA.baseline.setup,
+    tires: { age:4, coldF:19, coldR:21, hotLF:24, hotRF:25.5, hotLR:26, hotRR:27 },
+    handling: { type:"oversteer", where:"middle", speed:"fast", severity:3, notes:"Example only: the car feels loose in the fast corners." },
+    aim: {}
+  });
+  update();
+  showTab("handling");
+  toast("Made-up example loaded: car loose in fast corners. These are its top 3 changes.");
+}
+function applyCandidate(i){
+  const c = state.cands[i]; if (!c) return;
+  const before = readForm().setup;
+  plannedText = null;
+  fillSetup(c.next); update();
+  toast("Applied to the setup. The panel now shows the new setup.", "Undo", () => { fillSetup(before); update(); });
+}
+
+function saveSession(){
+  update();
+  const { rec, pred, mode, cands, plannedIdx } = state;
+  const plan = plannedIdx >= 0 ? cands[plannedIdx] : null;
+  const entry = Object.assign({}, rec, {
+    id: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    savedAt: new Date().toISOString(),
+    prediction: { stab: roundTo(pred.stab, 4), K: roundTo(pred.K, 4), rise: pred.rise === null ? null : roundTo(pred.rise, 3), mode },
+    plan: plan ? { text: plan.text, stab: roundTo(plan.pred.stab, 4), K: roundTo(plan.pred.K, 4), setup: plan.next } : null
+  });
+  log.push(entry);
+  const ok = saveLog();
+  renderLog();
+  toast(ok ? "Session saved to the log." : "Saved for now, but storage is blocked. Share or save the log before you leave.", "View log", () => showTab("log"));
+}
+
+/* ---------- Log ---------- */
+function problemText(h){
+  if (!h) return "";
+  const t = h.type === "goal" ? "Goal" : h.type === "oversteer" ? "Loose (oversteer)" : "Push (understeer)";
+  return `${t}, ${h.where}, ${h.speed} corners, severity ${h.severity}` + (h.notes ? `. ${h.notes}` : "");
+}
+function setupText(s){
+  return `Rear spring ${s.rearSpring}, rear camber ${s.rearCamber}, front camber ${s.frontCamber}, front toe ${s.frontToe}, rear toe ${s.rearToe}, ballast ${s.ballast} lb at ${roundTo(s.ballastPos, 1)} in, front bar ${s.bar}`;
+}
+function renderLog(){
+  const rows = log.slice().sort((a, b) => String(b.savedAt).localeCompare(String(a.savedAt)));
+  $("logCount").hidden = !rows.length; $("logCount").textContent = rows.length;
+  $("storeNote").hidden = storageOk;
+  if (!rows.length){ $("logList").innerHTML = `<div class="card empty">No saved sessions yet. Save one from the Session tab.</div>`; return; }
+  $("logList").innerHTML = rows.map(r => `<article class="card logitem">
+    <div class="card-head"><h3>${esc(r.track || "No track")}${r.name ? " &middot; " + esc(r.name) : ""}</h3><span class="meta">${esc(r.date)}</span></div>
+    <dl class="kv">
+      <dt>Complaint</dt><dd>${esc(problemText(r.handling))}</dd>
+      <dt>Setup</dt><dd>${esc(setupText(r.setup || {}))}</dd>
+      <dt>Predicted</dt><dd class="num">${r.prediction ? r.prediction.stab.toFixed(3) + " g, K " + r.prediction.K.toFixed(2) + " deg/g" : ""}</dd>
+      <dt>Planned</dt><dd>${r.plan ? esc(r.plan.text) : "None chosen"}</dd>
+      <dt>AIM max g</dt><dd>${r.aim && r.aim.maxG != null ? esc(r.aim.maxG) : "Not entered"}</dd>
+    </dl>
+    <div class="row"><button type="button" class="btn ghost small" data-load="${esc(r.id)}">Load into form</button><button type="button" class="btn danger small" data-del="${esc(r.id)}">Delete</button></div>
+  </article>`).join("");
+}
+
+/* ---------- Export, import, share ---------- */
+function downloadText(name, text, type){
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = document.createElement("a");
+  a.href = url; a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 500);
+}
+function logPayload(){ return JSON.stringify({ app:"fv-setup-predictor", version:1, exportedAt:new Date().toISOString(), sessions:log }, null, 2); }
+function logFileName(ext){ return `fv-setup-log-${todayStr()}.${ext}`; }
+
+async function shareLog(){
+  if (!log.length){ toast("The log is empty. Save a session first."); return; }
+  const text = logPayload();
+  try {
+    const file = new File([text], logFileName("json"), { type:"application/json" });
+    if (navigator.canShare && navigator.canShare({ files:[file] })){
+      await navigator.share({ files:[file], title:"Formula Vee setup log" });
+      toast("Log shared.");
+      return;
+    }
+  } catch (e) { if (e && e.name === "AbortError") return; }
+  downloadText(logFileName("json"), text, "application/json");
+  toast("Sharing is not available here, so the log was downloaded as a file.");
+}
+function csvCell(v){ const s = v == null ? "" : String(v); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+function exportCsv(){
+  if (!log.length){ toast("The log is empty. Save a session first."); return; }
+  const head = ["date","track","session","air_temp","track_temp","rear_spring","rear_camber","front_camber","front_toe","rear_toe","ballast_lb","ballast_pos_in","front_bar",
+    "tire_age","cold_F","cold_R","hot_LF","hot_RF","hot_LR","hot_RR","problem","where","corner_speed","severity","notes",
+    "pred_stability_g","pred_K","planned_change","aim_max_g","best_lap"];
+  const rows = log.map(r => { const s = r.setup || {}, t = r.tires || {}, h = r.handling || {}, a = r.aim || {};
+    return [r.date, r.track, r.name, r.airTemp, r.trackTemp, s.rearSpring, s.rearCamber, s.frontCamber, s.frontToe, s.rearToe, s.ballast, s.ballastPos, s.bar,
+      t.age, t.coldF, t.coldR, t.hotLF, t.hotRF, t.hotLR, t.hotRR, h.type, h.where, h.speed, h.severity, h.notes,
+      r.prediction ? r.prediction.stab : "", r.prediction ? r.prediction.K : "", r.plan ? r.plan.text : "", a.maxG, a.lap].map(csvCell).join(","); });
+  downloadText(logFileName("csv"), "\ufeff" + [head.join(",")].concat(rows).join("\r\n"), "text/csv");
+  toast("CSV downloaded.");
+}
+async function importLog(file){
+  try {
+    const parsed = JSON.parse(await file.text());
+    const list = Array.isArray(parsed) ? parsed : parsed && Array.isArray(parsed.sessions) ? parsed.sessions : null;
+    if (!list) throw new Error("no sessions");
+    const have = new Set(log.map(r => r.id));
+    let added = 0;
+    for (const r of list){
+      if (!r || typeof r !== "object" || !r.setup) continue;
+      if (!r.id) r.id = "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      if (have.has(r.id)) continue;
+      if (!r.savedAt) r.savedAt = new Date().toISOString();
+      log.push(r); have.add(r.id); added++;
+    }
+    saveLog(); renderLog();
+    toast(`Imported ${added} new session${added === 1 ? "" : "s"}. Sessions already in the log were skipped.`);
+  } catch (e) { toast("That file could not be read as a session log."); }
+}
+
+/* ---------- Data version note ---------- */
+function fmtDate(iso){ const d = new Date(iso); return isNaN(d) ? iso : d.toLocaleDateString("en-US", { month:"short", day:"numeric", year:"numeric" }); }
+function renderDataNote(){
+  const t = DATA.editedOn ? `Data: edited on ${fmtDate(DATA.editedOn)}` : `Data: built-in (${BUILTIN_DATE})`;
+  $("dataNote").textContent = t; $("dataNote2").textContent = t;
+}
+/* Called by the Model data page after save, reset or import */
+function dataChanged(){
+  applyRanges();
+  for (const k of SETUP_KEYS) clampField(k);
+  renderDataNote();
+  update();
+}
+
+/* ================= Model data page ================= */
+let working = null;   // editable copy of the data while the page is open
+
+function getPath(o, path){ return path.split(".").reduce((a, k) => a[k], o); }
+function setPath(o, path, v){ const ks = path.split("."); const last = ks.pop(); ks.reduce((a, k) => a[k], o)[last] = v; }
+
+function h(tag, props, ...kids){
+  const e = document.createElement(tag);
+  for (const k in (props || {})){
+    if (k === "class") e.className = props[k];
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), props[k]);
+    else e.setAttribute(k, props[k]);
+  }
+  for (const c of kids.flat()){ if (c === null || c === undefined) continue; e.append(c.nodeType ? c : document.createTextNode(String(c))); }
+  return e;
+}
+function parseCell(s){ s = s.trim(); return s === "" ? null : Number(s); }
+
+/* One editable number cell tied to a path in the working data */
+function cell(path, gridId, r, c, label){
+  const v = getPath(working, path);
+  const inp = h("input", { type:"text", class:"cell", "data-grid":gridId, "data-r":r, "data-c":c, "aria-label":label });
+  inp.value = v === null || v === undefined ? "" : String(v);
+  inp.addEventListener("input", () => setPath(working, path, parseCell(inp.value)));
+  inp.addEventListener("paste", e => pasteGrid(e, inp));
+  return inp;
+}
+
+/* Paste a block of numbers (tabs, commas, spaces, new lines) starting at this cell */
+function pasteGrid(e, input){
+  const text = (e.clipboardData || window.clipboardData).getData("text");
+  const rows = text.trim().split(/\r?\n/).map(r => r.trim().split(/[\t, ]+/));
+  if (rows.length === 1 && rows[0].length === 1) return;   // single value: normal paste
+  e.preventDefault();
+  const gid = input.dataset.grid, r0 = +input.dataset.r, c0 = +input.dataset.c;
+  rows.forEach((row, i) => row.forEach((tok, j) => {
+    const t = document.querySelector(`input[data-grid="${gid}"][data-r="${r0 + i}"][data-c="${c0 + j}"]`);
+    if (!t) return;
+    t.value = /^(null|nan)$/i.test(tok) ? "" : tok;
+    t.dispatchEvent(new Event("input"));
+  }));
+}
+
+/* 2D table: column axis, row axis, matrix */
+function grid2D(title, id, colsPath, rowsPath, matPath, colName, rowName, note){
+  const cols = getPath(working, colsPath), rows = getPath(working, rowsPath);
+  const head = h("tr", null, h("th", null, `${rowName} (down) by ${colName} (across)`),
+    cols.map((_, j) => h("th", null, cell(`${colsPath}.${j}`, id + "-ax", 0, j, `${colName} ${j + 1}`))));
+  const body = rows.map((_, i) => h("tr", null,
+    h("th", null, cell(`${rowsPath}.${i}`, id + "-rx", i, 0, `${rowName} ${i + 1}`)),
+    cols.map((__, j) => h("td", null, cell(`${matPath}.${i}.${j}`, id, i, j, `${title} row ${i + 1} column ${j + 1}`)))));
+  return h("div", { class: "box" }, h("h3", null, title), note ? h("p", { class:"small" }, note) : null,
+    h("div", { class: "tablewrap" }, h("table", { class: "edit" }, h("thead", null, head), h("tbody", null, body))));
+}
+
+/* 1D table: one axis row and one or more value rows */
+function grid1D(title, id, axisPath, axisName, series, note){
+  const axis = getPath(working, axisPath);
+  const head = h("tr", null, h("th", null, axisName), axis.map((_, j) => h("th", null, cell(`${axisPath}.${j}`, id, 0, j, `${axisName} ${j + 1}`))));
+  const body = series.map((s, i) => h("tr", null, h("th", null, s.label),
+    axis.map((_, j) => h("td", null, cell(`${s.path}.${j}`, id, i + 1, j, `${s.label} ${j + 1}`)))));
+  return h("div", { class: "box" }, h("h3", null, title), note ? h("p", { class:"small" }, note) : null,
+    h("div", { class: "tablewrap" }, h("table", { class: "edit" }, h("thead", null, head), h("tbody", null, body))));
+}
+
+function scalar(label, path, hint){
+  const inp = h("input", { type:"text", class:"cell", "aria-label":label });
+  inp.value = String(getPath(working, path));
+  inp.addEventListener("input", () => setPath(working, path, parseCell(inp.value)));
+  return h("div", { class:"field" }, h("label", null, label), inp, hint ? h("div", { class:"hint" }, hint) : null);
+}
+
+function renderEditor(){
+  const root = $("editorBody");
+  root.innerHTML = "";
+  const NAMES = { rearSpring:"Rear spring (lb/in)", rearCamber:"Rear camber (deg)", frontCamber:"Front camber (deg)", frontToe:"Front toe (deg)", rearToe:"Rear toe (deg)",
+                  ballast:"Ballast (lb)", ballastPos:"Ballast position (in behind front axle)", bar:"Front sway bar (lb/in)" };
+
+  // Baseline
+  root.append(h("div", { class:"box" }, h("h3", null, "Baseline car and values"),
+    h("p", { class:"small" }, "All table effects are measured against this setup, so these values must match the car that was simulated for the tables."),
+    h("div", { class:"grid" },
+      scalar("Baseline stability limit (g)", "baseline.stab"), scalar("Baseline K at 0.5 g (deg/g)", "baseline.K"),
+      scalar("Baseline rear rise at 0.8 g (in)", "baseline.rise"),
+      scalar("Cold pressure, front (psi)", "baseline.coldF"), scalar("Cold pressure, rear (psi)", "baseline.coldR"),
+      SETUP_KEYS.map(k => scalar("Baseline " + NAMES[k], "baseline.setup." + k)))));
+
+  // Ranges
+  root.append(h("div", { class:"box" }, h("h3", null, "Input ranges and step sizes"),
+    h("div", { class:"tablewrap" }, h("table", { class:"edit" },
+      h("thead", null, h("tr", null, h("th", null, "Input"), h("th", null, "Min"), h("th", null, "Max"), h("th", null, "Step"))),
+      h("tbody", null, SETUP_KEYS.map(k => h("tr", null, h("th", null, NAMES[k]),
+        ["min","max","step"].map((f, j) => h("td", null, cell(`ranges.${k}.${f}`, "ranges", 0, 0, `${NAMES[k]} ${f}`))))))))));
+
+  // Tables
+  root.append(
+    grid2D("Rear spring by rear camber: stability limit [g]", "rcStab", "gridRC.springs", "gridRC.cambers", "gridRC.stab", "rear spring lb/in", "rear camber deg"),
+    grid2D("Rear spring by rear camber: K at 0.5 g [deg/g]", "rcK", "gridRC.springs", "gridRC.cambers", "gridRC.K", "rear spring lb/in", "rear camber deg"),
+    grid2D("Rear spring by rear camber: rear rise at 0.8 g [in]", "rcRise", "gridRC.springs", "gridRC.cambers", "gridRC.rise", "rear spring lb/in", "rear camber deg", "A blank cell means the model has no value there."),
+    grid1D("Front camber line (baseline rear)", "fc", "frontCamber.x", "Front camber (deg)",
+      [{ label:"Stability limit [g]", path:"frontCamber.stab" }, { label:"K [deg/g]", path:"frontCamber.K" }]),
+    grid2D("Toe grid: stability limit [g]", "toeStab", "toe.front", "toe.rear", "toe.stab", "front toe deg per wheel", "rear toe deg per wheel", "Toe is per wheel, + = toe in."),
+    grid2D("Toe grid: K at 0.5 g [deg/g]", "toeK", "toe.front", "toe.rear", "toe.K", "front toe deg per wheel", "rear toe deg per wheel"),
+    h("div", { class:"box" }, h("h3", null, "Ballast table"), scalar("Mass used in the table (lb)", "ballast.refLb", "Effects are scaled by ballast lb divided by this number.")),
+    grid1D("Ballast position and effect", "ball", "ballast.pos", "Position (in behind front axle)",
+      [{ label:"Stability limit [g]", path:"ballast.stab" }, { label:"K [deg/g]", path:"ballast.K" }]),
+    grid1D("Front sway bar", "bar", "bar.x", "Extra wheel rate (lb/in)",
+      [{ label:"Stability limit [g]", path:"bar.stab" }, { label:"K [deg/g]", path:"bar.K" },
+       { label:"Roll gradient [deg/g]", path:"bar.roll" }, { label:"Rear rise at 0.8 g [in]", path:"bar.rise" }],
+      "Roll gradient and rear rise are stored for reference. The predictor uses stability limit and K.")
+  );
+
+  // Weights
+  const sel = (path) => { const s = h("select", null, ["High","Medium","Low"].map(o => h("option", { value:o }, o)));
+    s.value = getPath(working, path); s.addEventListener("change", () => setPath(working, path, s.value)); return s; };
+  const GROUPS = { rearSpring:"Rear spring", rearCamber:"Rear camber", frontCamber:"Front camber", toe:"Toe", ballast:"Ballast", bar:"Front sway bar" };
+  root.append(h("div", { class:"box" }, h("h3", null, "Scoring weights"),
+    h("p", { class:"small" }, "Oversteer rule: score = change in stability limit x (weight 1) minus the K increase x (weight 2). Understeer rule: score = minus the change in K, minus the stability limit lost x (weight 3). The score is then multiplied by the confidence weight."),
+    h("div", { class:"grid" },
+      scalar("Oversteer rule weight 1 (per g of stability limit)", "weights.oversteerStab"),
+      scalar("Oversteer rule weight 2 (per deg/g of K increase)", "weights.oversteerKPenalty"),
+      scalar("Understeer rule weight 3 (per g of stability limit lost)", "weights.understeerStabPenalty"),
+      scalar("Confidence weight: High", "weights.conf.High"), scalar("Confidence weight: Medium", "weights.conf.Medium"), scalar("Confidence weight: Low", "weights.conf.Low")),
+    h("h3", { style:"margin-top:12px" }, "Confidence label for each kind of change"),
+    h("div", { class:"grid" }, Object.keys(GROUPS).map(g => h("div", { class:"field" }, h("label", null, GROUPS[g]), sel("weights.confLevel." + g))))));
+  const SN = { rearSpring:"Rear spring step (lb/in)", rearCamber:"Rear camber step (deg)", frontCamber:"Front camber step (deg)", frontToe:"Front toe step (deg)", rearToe:"Rear toe step (deg)",
+               ballastLb:"Ballast added (lb)", ballastMove:"Ballast moved (in)", bar:"Front sway bar step (lb/in)" };
+  root.append(h("div", { class:"box" }, h("h3", null, "Size of each candidate change"),
+    h("div", { class:"grid" }, Object.keys(SN).map(k => scalar(SN[k], "candSteps." + k)))));
+}
+
+function dMsg(text, isErr){ const m = $("dMsg"); m.innerHTML = ""; m.className = "msg" + (isErr ? " err" : "");
+  if (Array.isArray(text)) { m.append(h("div", null, "Not saved. Fix these first:"), h("ul", { class:"errlist" }, text.slice(0, 12).map(t => h("li", null, t)))); } else m.textContent = text; }
+
+function showView(name){
+  for (const v of ["main", "about", "data"]) $("view" + v[0].toUpperCase() + v.slice(1)).hidden = name !== v;
+  window.scrollTo(0, 0);
+}
+function openData(){ working = clone(DATA); delete working.editedOn; renderEditor(); dMsg(""); showView("data"); }
+
+function saveData(){
+  const errs = validateData(working);
+  if (errs.length){ dMsg(errs, true); return; }
+  DATA = clone(working);
+  DATA.editedOn = new Date().toISOString();
+  const ok = storeSet(DATA_KEY, JSON.stringify(DATA));
+  dMsg(ok ? "Saved. The predictor now uses these numbers." : "Applied for this visit only. Browser storage is blocked, so export the data JSON to keep it.", !ok);
+  dataChanged();
+}
+function resetData(){
+  if (!confirm("Reset every table and setting to the built-in values? Your saved edits will be removed.")) return;
+  storeRemove(DATA_KEY);
+  DATA = clone(BUILTIN);
+  working = clone(DATA);
+  renderEditor();
+  dMsg("Reset to the built-in values.");
+  dataChanged();
+}
+async function importData(file){
+  try {
+    const d = JSON.parse(await file.text());
+    const errs = validateData(d);
+    if (errs.length){ dMsg(errs, true); return; }
+    working = clone(d); delete working.editedOn;
+    renderEditor();
+    dMsg("File loaded into the tables below. Press Save to use it.");
+  } catch (e) { dMsg("That file could not be read as model data.", true); }
+}
+
+/* ================= Wire everything up ================= */
+function init(){
+  buildSetup();
+  resetForm();
+  renderLog();
+  renderDataNote();
+  update();
+
+  // First visit: show the "New here?" card
+  if (!storeGet(SEEN_KEY)) $("introCard").hidden = false;
+  const seen = () => { $("introCard").hidden = true; storeSet(SEEN_KEY, "1"); };
+  $("introClose").addEventListener("click", seen);
+  $("introExample").addEventListener("click", () => { seen(); loadExample(); });
+  $("introAbout").addEventListener("click", () => showView("about"));
+
+  // Any typing, slider move or choice updates everything right away
+  const main = $("viewMain");
+  main.addEventListener("input", e => {
+    const id = e.target.id || "";
+    if (id.startsWith("r_")){ const k = id.slice(2); $("s_" + k).value = e.target.value; $("a_" + k).textContent = ""; }
+    update();
+  });
+  main.addEventListener("change", e => {
+    const id = e.target.id || "";
+    if (id.startsWith("s_")) clampField(id.slice(2));
+    update();
+  });
+  main.addEventListener("click", e => {
+    const t = e.target.closest("button");
+    if (!t) return;
+    if (t.dataset.step){ stepField(t.dataset.step, Number(t.dataset.dir)); update(); }
+    else if (t.dataset.resetGroup){
+      const g = GROUPS.find(x => x.id === t.dataset.resetGroup);
+      for (const k of g.keys) setSetup(k, DATA.baseline.setup[k]), $("a_" + k).textContent = "";
+      update();
+    }
+    else if (t.dataset.tab) showTab(t.dataset.tab);
+    else if (t.dataset.goto) showTab(t.dataset.goto);
+    else if (t.dataset.plan !== undefined){
+      const c = state.cands[Number(t.dataset.plan)];
+      plannedText = plannedText === c.text ? null : c.text;
+      update();
+    }
+    else if (t.dataset.apply !== undefined) applyCandidate(Number(t.dataset.apply));
+    else if (t.dataset.load){
+      const r = log.find(x => x.id === t.dataset.load);
+      if (r){ fillForm(r); plannedText = r.plan ? r.plan.text : null; update(); showTab("setup"); toast(`Loaded ${r.date || "session"}${r.track ? ", " + r.track : ""}.`); }
+    }
+    else if (t.dataset.del){
+      const r = log.find(x => x.id === t.dataset.del);
+      if (r && confirm("Delete this saved session? This cannot be undone.")){ log = log.filter(x => x.id !== r.id); saveLog(); renderLog(); toast("Session deleted."); }
+    }
+  });
+
+  $("btnSame").addEventListener("click", sameAsLast);
+  $("btnBase").addEventListener("click", allToBaseline);
+  $("btnExample").addEventListener("click", loadExample);
+  $("btnSave").addEventListener("click", saveSession);
+  $("btnShare").addEventListener("click", shareLog);
+  $("btnExportJson").addEventListener("click", () => { if (!log.length){ toast("The log is empty. Save a session first."); return; } downloadText(logFileName("json"), logPayload(), "application/json"); toast("JSON downloaded."); });
+  $("btnExportCsv").addEventListener("click", exportCsv);
+  $("btnImportLog").addEventListener("click", () => $("fileImportLog").click());
+  $("fileImportLog").addEventListener("change", e => { if (e.target.files[0]) importLog(e.target.files[0]); e.target.value = ""; });
+
+  // About and Model data views
+  $("btnAbout").addEventListener("click", () => showView("about"));
+  for (const b of document.querySelectorAll("[data-back]")) b.addEventListener("click", () => showView("main"));
+  $("btnModelData").addEventListener("click", openData);
+  $("dBack").addEventListener("click", () => showView("main"));
+  $("dSave").addEventListener("click", saveData);
+  $("dReset").addEventListener("click", resetData);
+  $("dExport").addEventListener("click", () => { downloadText(`fv-model-data-${todayStr()}.json`, JSON.stringify(clone(working || DATA), null, 2), "application/json"); dMsg("Data JSON downloaded (what is in the tables now)."); });
+  $("dImport").addEventListener("click", () => $("fileImportData").click());
+  $("fileImportData").addEventListener("change", e => { if (e.target.files[0]) importData(e.target.files[0]); e.target.value = ""; });
+
+  // Offline use, only when served over http or https. A plain file works without it.
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+}
+
+/* ===================== 4. TESTS ===================== */
+/* Run from the browser console:  runTests()   Uses the BUILT-IN data, not your saved edits. */
+function runTests(){
+  const D = BUILTIN, rows = [];
+  const check = (name, ok, detail) => rows.push({ test:name, result: ok ? "PASS" : "FAIL", detail:detail || "" });
+  const near = (a, b, tol) => Math.abs(a - b) <= tol + 1e-9;
+
+  // 1. Baseline
+  const b = predictSetup(D.baseline.setup, D);
+  check("Baseline stability limit is 0.723 g", near(b.stab, 0.723, 0.0005), b.stab.toFixed(4));
+  check("Baseline K is 3.03 deg/g", near(b.K, 3.03, 0.005), b.K.toFixed(4));
+  check("Baseline rear rise is 1.20 in", b.rise !== null && near(b.rise, 1.20, 0.005), String(b.rise));
+
+  // 2. Combined setups: page sum must match the "sum" column
+  const mk = (patch) => Object.assign({}, D.baseline.setup, patch);
+  const A = mk({ rearCamber:-4, rearToe:0.15, ballast:20, ballastPos:0 });
+  const B = mk({ rearCamber:-4, rearToe:0.15, ballast:20, ballastPos:0, rearSpring:175 });
+  const C = mk({ rearSpring:175, frontToe:0.15, frontCamber:-3 });
+  const Dd = mk({ rearCamber:-4, rearToe:0.15, ballast:20, ballastPos:0, rearSpring:175, bar:20 });
+  for (const [n, s, g, k] of [["A", A, 0.769, 3.51], ["B", B, 0.788, 3.56], ["C", C, 0.738, 2.95], ["D (sway bar, sum only)", Dd, 0.703, 1.85]]){
+    const p = predictSetup(s, D);
+    check(`Setup ${n}: sum ${g} g / ${k} deg/g`, near(p.stab, g, 0.002) && near(p.K, k, 0.01), `${p.stab.toFixed(4)} g / ${p.K.toFixed(4)} deg/g`);
+  }
+
+  // 3. Clamping
+  for (const k of SETUP_KEYS){
+    const r = D.ranges[k];
+    const lo = clampSetup(Object.assign({}, D.baseline.setup, { [k]: r.min - 1000 }), D)[k];
+    const hi = clampSetup(Object.assign({}, D.baseline.setup, { [k]: r.max + 1000 }), D)[k];
+    check(`Clamp ${k} to ${r.min} .. ${r.max}`, lo === r.min && hi === r.max, `${lo} .. ${hi}`);
+  }
+  const bad = clampSetup(Object.assign({}, D.baseline.setup, { rearSpring:"abc" }), D);
+  check("Clamp: text falls back to the baseline value", bad.rearSpring === D.baseline.setup.rearSpring, String(bad.rearSpring));
+  check("Table lookup outside the table gives the edge value", near(interp1(D.bar.x, D.bar.stab, 500), 0.572, 1e-9) && near(interp1(D.bar.x, D.bar.stab, -50), 0.723, 1e-9));
+
+  // 4. Interpolation and null handling
+  check("Bilinear at a grid point equals the table (175 lb/in, -4 deg)", near(interp2(D.gridRC.springs, D.gridRC.cambers, D.gridRC.stab, 175, -4), 0.783, 1e-9));
+  check("Bilinear midpoint (162.5 lb/in, -3 deg) is the average", near(interp2(D.gridRC.springs, D.gridRC.cambers, D.gridRC.stab, 162.5, -3), (0.723 + 0.742) / 2, 1e-9));
+  check("Toe grid works with a descending row axis", near(interp2(D.toe.front, D.toe.rear, D.toe.stab, 0.15, 0.15), 0.722, 1e-9));
+  check("Rear rise is null where the table has no value (100 lb/in, -1 deg)", interp2(D.gridRC.springs, D.gridRC.cambers, D.gridRC.rise, 100, -1) === null);
+  check("Ballast effect scales with mass (10 lb is half of 20 lb)", near(predictSetup(mk({ ballast:10, ballastPos:0 }), D).dStab, 0.0015, 1e-9));
+
+  // 5. Recommendations and data checks
+  const cur = predictSetup(D.baseline.setup, D);
+  const over = rankCandidates(cur.setup, cur, "oversteer", D), under = rankCandidates(cur.setup, cur, "understeer", D);
+  check("Oversteer rule returns up to 3 changes, best first", over.length > 0 && over.length <= 3 && over.every((c, i) => i === 0 || over[i-1].score >= c.score), over.map(c => c.text).join(" | "));
+  check("Understeer rule returns up to 3 changes", under.length > 0 && under.length <= 3, under.map(c => c.text).join(" | "));
+  check("Every shown change has a score above 0", over.concat(under).every(c => c.score > 0));
+  check("No candidate leaves the allowed ranges", over.concat(under).every(c => SETUP_KEYS.every(k => c.next[k] >= D.ranges[k].min - 1e-9 && c.next[k] <= D.ranges[k].max + 1e-9)));
+  check("Goal text 'more rotation in slow corners' uses the understeer rule", modeFromHandling({ type:"goal", notes:"more rotation in slow corners" }) === "understeer");
+  check("Goal text 'car feels loose' uses the oversteer rule", modeFromHandling({ type:"goal", notes:"car feels loose" }) === "oversteer");
+  check("Goal text with no match returns null", modeFromHandling({ type:"goal", notes:"go faster" }) === null);
+  check("Built-in data passes validation", validateData(D).length === 0, validateData(D).join("; "));
+  const broken = clone(D); broken.gridRC.stab[0].pop();
+  check("Validation catches a short row", validateData(broken).length > 0);
+
+  console.table(rows);
+  const fails = rows.filter(r => r.result === "FAIL").length;
+  console.log(fails ? `${fails} test(s) FAILED` : `All ${rows.length} tests passed`);
+  return fails === 0;
+}
+
+if (typeof document !== "undefined" && document.getElementById("viewMain")) init();
+</script>
+</body>
+</html>
